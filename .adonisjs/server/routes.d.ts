@@ -4,27 +4,87 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'signup': { paramsTuple?: []; params?: {} }
+    'signup.store': { paramsTuple?: []; params?: {} }
+    'login': { paramsTuple?: []; params?: {} }
+    'login.store': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'new_account.store': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
-    'session.store': { paramsTuple?: []; params?: {} }
-    'session.destroy': { paramsTuple?: []; params?: {} }
+    'explore': { paramsTuple?: []; params?: {} }
+    'logout': { paramsTuple?: []; params?: {} }
+    'tweets.index': { paramsTuple?: []; params?: {} }
+    'tweets.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
+    'tweets.store': { paramsTuple?: []; params?: {} }
+    'tweets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tweets.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'compose.tweet': { paramsTuple?: []; params?: {} }
+    'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'likes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'follows.followers': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'follows.following': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'follows.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'follows.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'blocks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'blocks.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'profile.update': { paramsTuple?: []; params?: {} }
+    'profile.settings': { paramsTuple?: []; params?: {} }
+    'profile.updatePassword': { paramsTuple?: []; params?: {} }
+    'grok.page': { paramsTuple?: []; params?: {} }
+    'grok.analyze': { paramsTuple?: []; params?: {} }
+    'grok.generate': { paramsTuple?: []; params?: {} }
+    'grok.hashtags': { paramsTuple?: []; params?: {} }
+    'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   GET: {
+    'signup': { paramsTuple?: []; params?: {} }
+    'login': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
+    'explore': { paramsTuple?: []; params?: {} }
+    'tweets.index': { paramsTuple?: []; params?: {} }
+    'tweets.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
+    'compose.tweet': { paramsTuple?: []; params?: {} }
+    'follows.followers': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'follows.following': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'profile.settings': { paramsTuple?: []; params?: {} }
+    'grok.page': { paramsTuple?: []; params?: {} }
+    'grok.analyze': { paramsTuple?: []; params?: {} }
+    'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   HEAD: {
+    'signup': { paramsTuple?: []; params?: {} }
+    'login': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
-    'new_account.create': { paramsTuple?: []; params?: {} }
-    'session.create': { paramsTuple?: []; params?: {} }
+    'explore': { paramsTuple?: []; params?: {} }
+    'tweets.index': { paramsTuple?: []; params?: {} }
+    'tweets.show': { paramsTuple: [ParamValue,ParamValue]; params: {'username': ParamValue,'id': ParamValue} }
+    'compose.tweet': { paramsTuple?: []; params?: {} }
+    'follows.followers': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'follows.following': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
+    'profile.settings': { paramsTuple?: []; params?: {} }
+    'grok.page': { paramsTuple?: []; params?: {} }
+    'grok.analyze': { paramsTuple?: []; params?: {} }
+    'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   POST: {
-    'new_account.store': { paramsTuple?: []; params?: {} }
-    'session.store': { paramsTuple?: []; params?: {} }
-    'session.destroy': { paramsTuple?: []; params?: {} }
+    'signup.store': { paramsTuple?: []; params?: {} }
+    'login.store': { paramsTuple?: []; params?: {} }
+    'logout': { paramsTuple?: []; params?: {} }
+    'tweets.store': { paramsTuple?: []; params?: {} }
+    'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'follows.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'blocks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'profile.update': { paramsTuple?: []; params?: {} }
+    'profile.updatePassword': { paramsTuple?: []; params?: {} }
+    'grok.generate': { paramsTuple?: []; params?: {} }
+    'grok.hashtags': { paramsTuple?: []; params?: {} }
+  }
+  PUT: {
+    'tweets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  DELETE: {
+    'tweets.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'likes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'follows.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'blocks.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
