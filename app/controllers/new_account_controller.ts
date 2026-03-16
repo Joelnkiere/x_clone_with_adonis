@@ -15,12 +15,14 @@ export default class NewAccountController {
     return view.render('pages/auth/signup')
   }
 
-  /**
-   * Create a new user account and authenticate the user
-   */
   async store({ request, response, auth }: HttpContext) {
     const payload = await request.validateUsing(signupValidator)
-    const user = await User.create({ ...payload })
+
+    // Auto-generate username from email
+    const baseUsername = payload.email.split('@')[0]
+    const username = `${baseUsername}${Math.floor(Math.random() * 10000)}`
+
+    const user = await User.create({ ...payload, username })
 
     await auth.use('web').login(user)
     response.redirect().toRoute('home')
