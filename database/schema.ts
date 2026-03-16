@@ -7,17 +7,162 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class BlockSchema extends BaseModel {
+  static $columns = ['id', 'blockerId', 'blockedId', 'createdAt', 'updatedAt'] as const
+  $columns = BlockSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare blockerId: number | null
+  @column()
+  declare blockedId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class FollowSchema extends BaseModel {
+  static $columns = [
+    'id',
+    'followerId',
+    'followingId',
+    'isAccepted',
+    'createdAt',
+    'updatedAt',
+  ] as const
+  $columns = FollowSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare followerId: number | null
+  @column()
+  declare followingId: number | null
+  @column()
+  declare isAccepted: boolean | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class HashtagTweetSchema extends BaseModel {
+  static $columns = ['id', 'hashtagId', 'tweetId', 'createdAt', 'updatedAt'] as const
+  $columns = HashtagTweetSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare hashtagId: number | null
+  @column()
+  declare tweetId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class HashtagSchema extends BaseModel {
+  static $columns = ['id', 'name', 'tweetCount', 'createdAt', 'updatedAt'] as const
+  $columns = HashtagSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare tweetCount: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class LikeSchema extends BaseModel {
+  static $columns = ['id', 'userId', 'tweetId', 'createdAt', 'updatedAt'] as const
+  $columns = LikeSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number | null
+  @column()
+  declare tweetId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
+export class TweetSchema extends BaseModel {
+  static $columns = [
+    'id',
+    'userId',
+    'content',
+    'mediaUrl',
+    'parentId',
+    'originalId',
+    'replyCount',
+    'retweetCount',
+    'likeCount',
+    'createdAt',
+    'updatedAt',
+  ] as const
+  $columns = TweetSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number | null
+  @column()
+  declare content: string | null
+  @column()
+  declare mediaUrl: string | null
+  @column()
+  declare parentId: number | null
+  @column()
+  declare originalId: number | null
+  @column()
+  declare replyCount: number | null
+  @column()
+  declare retweetCount: number | null
+  @column()
+  declare likeCount: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class UserSchema extends BaseModel {
-  static $columns = ['id', 'fullName', 'email', 'password', 'createdAt', 'updatedAt'] as const
+  static $columns = [
+    'id',
+    'fullName',
+    'username',
+    'email',
+    'password',
+    'avatarUrl',
+    'coverUrl',
+    'bio',
+    'isPrivate',
+    'createdAt',
+    'updatedAt',
+  ] as const
   $columns = UserSchema.$columns
   @column({ isPrimary: true })
   declare id: number
   @column()
   declare fullName: string | null
   @column()
+  declare username: string
+  @column()
   declare email: string
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare avatarUrl: string | null
+  @column()
+  declare coverUrl: string | null
+  @column()
+  declare bio: string | null
+  @column()
+  declare isPrivate: boolean | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true })
