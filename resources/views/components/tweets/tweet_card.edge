@@ -1,0 +1,217 @@
+<!-- Tweet Article -->
+@if(tweet)
+<article 
+  class="p-4 border-b border-[#2f3336] hover:bg-[#030303] transition-colors cursor-pointer flex gap-3"
+  @click="if (!$event.target.closest('a, button, form')) { window.location.href = '{{ route('tweets.show', { username: tweet.user.username, id: tweet.id }) }}' }"
+>
+  <!-- Avatar -->
+  <a href="/{{ tweet.user.username }}" class="w-10 h-10 rounded-full bg-gray-600 flex-shrink-0 overflow-hidden hover:opacity-80 transition-opacity">
+    <img src="https://ui-avatars.com/api/?name={{ tweet.user.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" alt="{{ tweet.user.fullName }}" class="w-full h-full object-cover">
+  </a>
+  
+  <!-- Contenu -->
+  <div class="flex-1 min-w-0" x-data="{ replyOpen: false, replyContent: '' }">
+    <!-- En-tête -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center text-[15px] truncate gap-1">
+        <a href="/{{ tweet.user.username }}" class="font-bold hover:underline truncate text-white">{{ tweet.user.fullName }}</a>
+        <a href="/{{ tweet.user.username }}" class="text-x-gray truncate hover:underline">{{ '@' + tweet.user.username }}</a>
+        <span class="text-x-gray">·</span>
+        <span class="text-x-gray hover:underline whitespace-nowrap">{{ tweet.createdAt.toRelative() }}</span>
+      </div>
+      
+      <!-- Menu ou Bouton Supprimer/Éditer (si auteur) -->
+      @if(auth.user && auth.user.id === tweet.userId)
+        <div x-data="{ menuOpen: false, editOpen: false, editContent: '{{ tweet.content ?? '' }}' }" class="relative">
+          <button @click.prevent="menuOpen = !menuOpen" class="text-x-gray hover:text-x-blue hover:bg-x-blue/10 w-[34.75px] h-[34.75px] rounded-full flex items-center justify-center transition-colors -mr-2">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"></path></g></svg>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div x-show="menuOpen" @click.away="menuOpen = false" class="absolute right-0 top-0 mt-8 w-48 bg-black border border-[#2f3336] rounded-xl shadow-lg z-20 py-1 overflow-hidden">
+            <button @click="editOpen = true; menuOpen = false" class="w-full text-left px-4 py-3 hover:bg-[#181818] transition-colors flex items-center gap-3 font-bold">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M14.23 2.854a.298.298 0 0 0-.43 0l-7.91 7.92a.298.298 0 0 0 0 .42l.31.31a.298.298 0 0 0 .42 0l7.92-7.91a.298.298 0 0 0 0-.43l-.31-.31Zm.74.74.31.31a1.29 1.29 0 0 1 0 1.83l-7.59 7.6a1.29 1.29 0 0 1-1.83 0l-.31-.31a1.29 1.29 0 0 1 0-1.83l7.59-7.6a1.29 1.29 0 0 1 1.83 0ZM2 20.25h16.5a.75.75 0 0 1 0 1.5H2a.75.75 0 0 1 0-1.5Zm4.31-7.03 2.72 2.72-3.64 1.21 1.21-3.64.71-.29ZM6.15 11.23l7.6-7.59 2.76 2.77-7.6 7.59-3.71 1.23a.75.75 0 0 1-.95-.95l1.23-3.71.67-.34Z"/></svg>
+              <span>Éditer</span>
+            </button>
+            <form action="{{ route('tweets.destroy', { id: tweet.id }) }}?_method=DELETE" method="POST">
+              {{ csrfField() }}
+              <button type="submit" class="w-full text-left px-4 py-3 hover:bg-x-red/10 text-x-red transition-colors flex items-center gap-3 font-bold">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M16 6V4.5C16 3.12 14.88 2 13.5 2H10.5C9.12 2 8 3.12 8 4.5V6H3V7.5H4.5V20C4.5 21.38 5.62 22.5 7 22.5H17C18.38 22.5 19.5 21.38 19.5 20V7.5H21V6H16zM9.5 4.5C9.5 3.95 9.95 3.5 10.5 3.5H13.5C14.05 3.5 14.5 3.95 14.5 4.5V6H9.5V4.5zM18 20C18 20.55 17.55 21 17 21H7C6.45 21 6 20.55 6 20V7.5H18V20z"/></svg>
+                <span>Supprimer</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Edit Modal -->
+          <div x-show="editOpen" class="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 bg-[#5b708366] backdrop-blur-[2px]" @click.prevent.stop="editOpen = false" x-cloak>
+            <div class="bg-black w-full max-w-[600px] rounded-2xl overflow-hidden shadow-2xl border border-[#2f3336] mx-4" @click.stop>
+              <div class="flex items-center justify-between p-4 border-b border-[#2f3336]">
+                <div class="flex items-center gap-6">
+                  <button @click="editOpen = false" class="hover:bg-[#181818] rounded-full p-2 transition-colors">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
+                  </button>
+                  <h3 class="text-xl font-bold">Modifier le post</h3>
+                </div>
+              </div>
+              
+              <div class="p-4 flex gap-3">
+                <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden flex-shrink-0">
+                  <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+                </div>
+                <form action="{{ route('tweets.update', { id: tweet.id }) }}?_method=PUT" method="POST" class="flex-1">
+                  {{ csrfField() }}
+                  <textarea 
+                    name="content"
+                    x-model="editContent"
+                    rows="4"
+                    class="w-full bg-transparent text-xl outline-none placeholder:text-[#71767b] resize-none mt-2" 
+                    placeholder="Quoi de neuf ?"
+                    autofocus
+                  ></textarea>
+                  
+                  <div class="flex justify-end pt-4 border-t border-[#2f3336] mt-4">
+                    <button 
+                      type="submit" 
+                      :disabled="editContent.trim().length === 0"
+                      class="bg-white text-black font-bold py-2 px-6 rounded-full disabled:opacity-50 transition-colors"
+                    >Enregistrer</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      @else
+        <button class="text-x-gray hover:text-x-blue hover:bg-x-blue/10 w-[34.75px] h-[34.75px] rounded-full flex items-center justify-center transition-colors -mr-2">
+           <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"></path></g></svg>
+        </button>
+      @end
+    </div>
+    
+    <!-- Corps du Tweet -->
+    <div class="mt-0.5 text-[15px] leading-normal whitespace-pre-wrap break-words text-white">{{ tweet.content }}</div>
+
+    <!-- Média du Tweet -->
+    @if(tweet.mediaUrl)
+      <div class="mt-3 rounded-2xl border border-[#2f3336] overflow-hidden bg-black max-h-[512px] flex items-center justify-center">
+        @if(tweet.mediaUrl.endsWith('.mp4') || tweet.mediaUrl.endsWith('.mov'))
+          <video src="{{ tweet.mediaUrl }}" controls class="max-w-full max-h-full"></video>
+        @else
+          <img src="{{ tweet.mediaUrl }}" alt="Tweet media" class="max-w-full max-h-full object-contain">
+        @end
+      </div>
+    @end
+    
+    <!-- Actions -->
+    <div class="flex justify-between items-center mt-3 text-x-gray max-w-[425px]">
+      <!-- Répondre (Modal Alpine) -->
+      <button @click.prevent.stop="replyOpen = true" class="flex items-center gap-1 group">
+        <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#1d9bf01a] group-hover:text-x-blue flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z"></path></g></svg>
+        </div>
+        <span class="text-[13px] group-hover:text-x-blue transition-colors">{{ tweet.replyCount || '' }}</span>
+      </button>
+
+      <!-- Reply Modal -->
+      <div x-show="replyOpen" class="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 bg-[#5b708366] backdrop-blur-[2px]" @click.prevent.stop="replyOpen = false" x-cloak>
+        <div class="bg-black w-full max-w-[600px] rounded-2xl overflow-hidden shadow-2xl border border-[#2f3336] mx-4" @click.stop>
+          <div class="flex items-center p-4">
+             <button @click="replyOpen = false" class="hover:bg-[#181818] rounded-full p-2 transition-colors">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
+             </button>
+          </div>
+          
+          <div class="px-4 pb-4">
+             <div class="flex gap-3">
+                <div class="flex flex-col items-center">
+                   <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden shrink-0">
+                      <img src="https://ui-avatars.com/api/?name={{ tweet.user.fullName }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+                   </div>
+                   <div class="flex-1 w-0.5 bg-[#333639] my-1"></div>
+                </div>
+                <div class="flex-1">
+                   <div class="flex items-center gap-1 text-[15px]">
+                      <span class="font-bold text-white">{{ tweet.user.fullName }}</span>
+                      <span class="text-x-gray">{{ '@' + tweet.user.username }}</span>
+                      <span class="text-x-gray">·</span>
+                      <span class="text-x-gray">{{ tweet.createdAt.toRelative() }}</span>
+                   </div>
+                   <p class="text-[15px] text-white my-2">{{ tweet.content }}</p>
+                   <p class="text-x-gray text-[15px]">En réponse à <span class="text-x-blue">{{ '@' + tweet.user.username }}</span></p>
+                </div>
+             </div>
+
+             <div class="flex gap-3 mt-4">
+                <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden shrink-0">
+                   <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+                </div>
+                <form action="{{ route('tweets.store') }}" method="POST" class="flex-1">
+                   {{ csrfField() }}
+                   <input type="hidden" name="parentId" value="{{ tweet.id }}">
+                   <textarea 
+                     name="content"
+                     x-model="replyContent"
+                     rows="4"
+                     class="w-full bg-transparent text-xl outline-none placeholder:text-[#71767b] resize-none mt-2" 
+                     placeholder="Postez votre réponse"
+                     autofocus
+                   ></textarea>
+                   <div class="flex justify-end pt-4 border-t border-[#2f3336] mt-4">
+                      <button 
+                        type="submit" 
+                        :disabled="replyContent.trim().length === 0"
+                        class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-2 px-6 rounded-full disabled:opacity-50 transition-colors"
+                      >Répondre</button>
+                   </div>
+                </form>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Retweet (Faux bouton) -->
+      <button class="flex items-center gap-1 group">
+        <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#00ba7c1a] group-hover:text-x-green flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
+        </div>
+        <span class="text-[13px] group-hover:text-x-green transition-colors">{{ tweet.retweetCount || '' }}</span>
+      </button>
+
+      <!-- J'aime (Vrai bouton) -->
+      @let(isLiked = auth.user ? tweet.likes?.find(like => like.userId === auth.user.id) : false)
+      @let(likeCount = tweet.likes ? tweet.likes.length : 0)
+      
+      <form action="{{ route(isLiked ? 'likes.destroy' : 'likes.store', { id: tweet.id }) }}{{ isLiked ? '?_method=DELETE' : '' }}" method="POST" @click.stop>
+        {{ csrfField() }}
+        <button type="submit" class="flex items-center gap-1 group {{ isLiked ? 'text-x-red' : 'text-x-gray' }}">
+          <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#f918801a] group-hover:text-x-red flex items-center justify-center transition-colors">
+            @if(isLiked)
+              <!-- Filled Like Icon -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"></path></g></svg>
+            @else
+              <!-- Empty Like Icon -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"></path></g></svg>
+            @end
+          </div>
+          <span class="text-[13px] group-hover:text-x-red transition-colors">{{ likeCount || '' }}</span>
+        </button>
+      </form>
+
+      <!-- Vues (Faux bouton) -->
+      <button class="flex items-center gap-1 group" @click.stop>
+        <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#1d9bf01a] group-hover:text-x-blue flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M8.75 21V3h2v18h-2zM18 21V8.5h2V21h-2zM4 21l.004-10h2L6 21H4zm9.248 0v-7h2v7h-2z"></path></g></svg>
+        </div>
+        <span class="text-[13px] group-hover:text-x-blue transition-colors">{{ Math.floor(Math.random() * 10) }} k</span>
+      </button>
+
+      <!-- Partager -->
+      <button class="flex items-center gap-1 group" @click.stop>
+        <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#1d9bf01a] group-hover:text-x-blue flex items-center justify-center transition-colors">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z"></path></g></svg>
+        </div>
+      </button>
+    </div>
+  </div>
+</article>
+@end

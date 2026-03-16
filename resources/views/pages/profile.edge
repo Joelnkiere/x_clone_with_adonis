@@ -1,0 +1,195 @@
+@component('components/layouts/main', { title: `${profileUser.fullName} (@${profileUser.username}) / X` })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <!-- En-tête (Sticky) -->
+    <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] flex items-center gap-6 px-4 py-1">
+      <!-- Bouton de retour -->
+      <a href="javascript:history.back()" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0" title="Retour">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+      </a>
+      
+      <div class="flex flex-col flex-1 min-w-0">
+        <h2 class="text-[20px] font-bold leading-tight truncate flex items-center gap-1">
+          {{ profileUser.fullName }}
+          <!-- Badge certifié (faux) -->
+          <svg viewBox="0 0 24 24" aria-label="Compte certifié" role="img" class="w-[18.75px] h-[18.75px] fill-x-blue"><g><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.792-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.46.74 2.748 1.838 3.447-.1.463-.152.94-.152 1.428 0 3.038 2.46 5.5 5.5 5.5 1.055 0 2.04-.302 2.875-.832.836.53 1.82.832 2.876.832 3.04 0 5.5-2.46 5.5-5.5 0-.486-.05-.964-.152-1.426.634-.405 1.34-.848 1.838-1.848zm-11.836 2.502c-.373.498-1.096.58-1.57.185l-2.074-1.745c-.426-.358-.466-.998-.09-1.41.374-.412 1.02-.452 1.446-.094l1.37 1.152 3.64-4.852c.353-.47 1.026-.548 1.48-.175.454.372.53 1.05.177 1.52l-4.38 5.42z"></path></g></svg>
+        </h2>
+        <span class="text-[13px] text-x-gray">{{ profileUser.tweets?.length || 0 }} posts</span>
+      </div>
+    </div>
+
+    <!-- Informations Profil -->
+    <div>
+      <!-- Bannière complète -->
+      <div class="h-[200px] w-full bg-[#333639] relative flex items-center justify-center">
+        <!-- Vraie bannière / Placeholder -->
+        <span class="text-x-gray text-[30px] opacity-10 font-bold">Bannière</span>
+      </div>
+      
+      <!-- En-tête du profil -->
+      <div class="px-4 pb-4">
+        <!-- Ligne Photo & Boutons -->
+        <div class="flex justify-between items-start relative h-[70px]">
+          <!-- Avatar débordant (Overlap) -->
+          <div class="absolute -top-[70px] w-[134px] h-[134px] rounded-full border-[4px] border-black bg-gray-600 overflow-hidden shrink-0 hover:opacity-90 transition-opacity cursor-pointer">
+            <img src="https://ui-avatars.com/api/?name={{ profileUser.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true&size=256" alt="Avatar" class="w-full h-full object-cover">
+          </div>
+          
+          <!-- Bloc actions (Follow / Edit / Block) poussé à droite -->
+          <div class="w-full flex justify-end mt-3 gap-2" x-data="{ editModal: false }">
+            @if(auth.user && auth.user.id !== profileUser.id)
+              <!-- Bouton Bloquer (Faux dropdown ou bouton direct pour simplicité) -->
+              <div x-data="{ open: false }" class="relative">
+                <button @click="open = !open" class="p-2 border border-[#536471] rounded-full hover:bg-white/10 transition-colors">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"></path></g></svg>
+                </button>
+                <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-48 bg-black border border-[#2f3336] rounded-xl shadow-lg z-50 overflow-hidden py-1">
+                  <form action="{{ route('blocks.store', { id: profileUser.id }) }}" method="POST">
+                    {{ csrfField() }}
+                    <button type="submit" class="w-full text-left px-4 py-3 hover:bg-[#181818] text-[#f4212e] font-bold text-[15px]">
+                      Bloquer {{ '@' + profileUser.username }}
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <!-- Bouton S'abonner / Se désabonner -->
+              <form action="{{ route(isFollowing ? 'follows.destroy' : 'follows.store', { id: profileUser.id }) }}{{ isFollowing ? '?_method=DELETE' : '' }}" method="POST">
+                {{ csrfField() }}
+                @if(isFollowing)
+                  <button type="submit" class="font-bold py-1.5 px-4 rounded-full border border-[#536471] hover:text-x-red hover:bg-x-red/10 hover:border-x-red/50 transition-colors w-[124px] group">
+                     <span class="group-hover:hidden">Abonné</span>
+                     <span class="hidden group-hover:block">Se désabonner</span>
+                  </button>
+                @else
+                  <button type="submit" class="font-bold py-1.5 px-4 rounded-full bg-white text-black hover:bg-gray-200 transition-colors">
+                     S'abonner
+                  </button>
+                @end
+              </form>
+            @elseif(auth.user && auth.user.id === profileUser.id)
+              <!-- Éditer (Mode: Propre profil) -->
+              <button @click="editModal = true" class="font-bold py-1.5 px-4 rounded-full border border-[#536471] hover:bg-white/10 transition-colors">
+                 Éditer le profil
+              </button>
+
+              <!-- Modal Édition Profil -->
+              <template x-teleport="body">
+                <div x-show="editModal" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+                  <div class="absolute inset-0 bg-[#5b7083]/40" @click="editModal = false"></div>
+                  <div class="relative bg-black w-full max-w-[600px] rounded-2xl overflow-hidden shadow-2xl border border-[#2f3336]">
+                    <form action="{{ route('profile.update') }}" method="POST">
+                      {{ csrfField() }}
+                      <div class="flex items-center justify-between px-4 h-14 border-b border-[#2f3336]">
+                        <div class="flex items-center gap-8">
+                          <button type="button" @click="editModal = false" class="p-2 hover:bg-[#181818] rounded-full">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></g></svg>
+                          </button>
+                          <h2 class="text-xl font-bold">Éditer le profil</h2>
+                        </div>
+                        <button type="submit" class="bg-white text-black font-bold px-4 py-1.5 rounded-full hover:bg-gray-200 transition-colors">Enregistrer</button>
+                      </div>
+                      
+                      <div class="p-4 flex flex-col gap-6">
+                        <div class="relative w-full group">
+                          <input type="text" name="fullName" id="editFullName" value="{{ auth.user.fullName }}" class="peer w-full bg-black border border-[#333639] rounded px-2 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" placeholder=" ">
+                          <label for="editFullName" class="absolute left-2 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1">Nom</label>
+                        </div>
+                        
+                        <div class="relative w-full group">
+                          <textarea name="bio" id="editBio" class="peer w-full bg-black border border-[#333639] rounded px-2 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors resize-none h-24" placeholder=" ">{{ auth.user.bio || '' }}</textarea>
+                          <label for="editBio" class="absolute left-2 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1">Bio</label>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </template>
+            @end
+          </div>
+        </div>
+        
+        <!-- Nom & Username -->
+        <div class="mt-3">
+          <h1 class="font-extrabold text-xl leading-tight text-white m-0 p-0 flex items-center gap-1">
+            {{ profileUser.fullName }}
+            <!-- Badge -->
+            <svg viewBox="0 0 24 24" aria-label="Compte certifié" class="w-5 h-5 fill-x-blue"><g><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.792-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.46.74 2.748 1.838 3.447-.1.463-.152.94-.152 1.428 0 3.038 2.46 5.5 5.5 5.5 1.055 0 2.04-.302 2.875-.832.836.53 1.82.832 2.876.832 3.04 0 5.5-2.46 5.5-5.5 0-.486-.05-.964-.152-1.426.634-.405 1.34-.848 1.838-1.848zm-11.836 2.502c-.373.498-1.096.58-1.57.185l-2.074-1.745c-.426-.358-.466-.998-.09-1.41.374-.412 1.02-.452 1.446-.094l1.37 1.152 3.64-4.852c.353-.47 1.026-.548 1.48-.175.454.372.53 1.05.177 1.52l-4.38 5.42z"></path></g></svg>
+          </h1>
+          <p class="text-x-gray text-[15px] leading-tight">{{ '@' + profileUser.username }}</p>
+        </div>
+        
+        <!-- Biographie -->
+        <div class="mt-3 text-[15px] leading-normal break-words">
+          {{ profileUser.bio || "Bienvenue sur le clone de X construit avec AdonisJS 6. J'adore les interfaces rapides et réactives." }}
+        </div>
+        
+        <!-- Métadonnées (Date inscription, lieu, etc.) -->
+        <div class="flex gap-4 mt-3 text-x-gray text-[15px] flex-wrap">
+          <div class="flex items-center gap-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M7 4V3h2v1h6V3h2v1h1.5C19.89 4 21 5.12 21 6.5v12c0 1.38-1.11 2.5-2.5 2.5h-13C4.12 21 3 19.88 3 18.5v-12C3 5.12 4.12 4 5.5 4H7zm0 2H5.5c-.27 0-.5.22-.5.5v12c0 .28.23.5.5.5h13c.28 0 .5-.22.5-.5v-12c0-.28-.22-.5-.5-.5H17v1h-2V6H9v1H7V6zm0 6h2v-2H7v2zm0 4h2v-2H7v2zm4-4h2v-2h-2v2zm0 4h2v-2h-2v2zm4-4h2v-2h-2v2z"></path></g></svg>
+            <span>A rejoint en {{ profileUser.createdAt.toFormat('MMMM yyyy') }}</span>
+          </div>
+        </div>
+        
+        <!-- Statistiques d'abonnés -->
+        <div class="flex gap-4 mt-3 text-[15px]">
+          <a href="{{ route('follows.following', { username: profileUser.username }) }}" class="hover:underline flex gap-1">
+            <span class="font-bold text-white">{{ profileUser.following?.length || 0 }}</span> 
+            <span class="text-x-gray">Abonnements</span>
+          </a>
+          <a href="{{ route('follows.followers', { username: profileUser.username }) }}" class="hover:underline flex gap-1">
+            <span class="font-bold text-white">{{ profileUser.followers?.length || 0 }}</span> 
+            <span class="text-x-gray">Abonnés</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglets des sections de Profil -->
+    <div class="flex border-b border-[#2f3336] overflow-x-auto hide-scrollbar text-[15px] relative font-bold text-x-gray">
+      <a href="#" class="min-w-14 flex-1 hover:bg-[#181818] transition-colors relative py-4 flex justify-center text-white">
+        Posts
+        <div class="absolute bottom-0 w-14 h-1 bg-x-blue rounded-full"></div>
+      </a>
+      <a href="#" class="min-w-14 flex-1 hover:bg-[#181818] transition-colors relative py-4 flex justify-center break-words">
+        Réponses
+      </a>
+      <a href="#" class="min-w-14 flex-1 hover:bg-[#181818] transition-colors relative py-4 flex justify-center break-words">
+        Points forts
+      </a>
+      <a href="#" class="min-w-14 flex-1 hover:bg-[#181818] transition-colors relative py-4 flex justify-center break-words hidden sm:flex">
+        Médias
+      </a>
+      <a href="#" class="min-w-14 flex-1 hover:bg-[#181818] transition-colors relative py-4 flex justify-center break-words">
+        J'aime
+      </a>
+    </div>
+
+    <!-- Timeline des Tweets du Profil -->
+    <div class="divide-y divide-[#2f3336]">
+      @if(!profileUser.tweets || profileUser.tweets.length === 0)
+        <!-- Vide State -->
+        <div class="p-8 text-center flex flex-col items-center">
+          <h2 class="text-[31px] font-extrabold leading-tight mb-2">{{ '@' + profileUser.username }} n'a pas encore posté de tweet</h2>
+          <p class="text-[15px] text-x-gray mb-6">Lorsque ce sera le cas, ses tweets s'afficheront ici.</p>
+        </div>
+      @else
+        @each(tweet in profileUser.tweets)
+          @include('components/tweets/tweet_card')
+        @end
+      @end
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

@@ -1,0 +1,89 @@
+@component('components/layouts/main', { title: 'Post / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <div class="flex flex-col h-full border-r border-[#2f3336]">
+      <!-- Header -->
+      <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] flex items-center gap-6 px-4 py-3">
+        <a href="javascript:history.back()" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+        </a>
+        <h2 class="text-xl font-bold">Post</h2>
+      </div>
+
+      <div class="overflow-y-auto">
+        <!-- Main Tweet -->
+        <div class="p-4 border-b border-[#2f3336]">
+           <div class="flex gap-3 mb-4">
+              <a href="/{{ tweet.user.username }}" class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden flex-shrink-0">
+                <img src="https://ui-avatars.com/api/?name={{ tweet.user.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+              </a>
+              <div class="flex flex-col">
+                <span class="font-bold text-white text-[15px]">{{ tweet.user.fullName }}</span>
+                <span class="text-x-gray text-[15px]">{{ '@' + tweet.user.username }}</span>
+              </div>
+           </div>
+
+           <div class="text-[23px] leading-normal text-white mb-4 whitespace-pre-wrap">{{ tweet.content }}</div>
+
+           @if(tweet.mediaUrl)
+            <div class="rounded-2xl border border-[#2f3336] overflow-hidden bg-black mb-4">
+              @if(tweet.mediaUrl.endsWith('.mp4') || tweet.mediaUrl.endsWith('.mov'))
+                <video src="{{ tweet.mediaUrl }}" controls class="w-full"></video>
+              @else
+                <img src="{{ tweet.mediaUrl }}" class="w-full">
+              @end
+            </div>
+           @end
+
+           <div class="text-x-gray py-4 border-b border-[#2f3336] text-[15px]">
+              {{ tweet.createdAt.toFormat('HH:mm · d LLL yyyy') }}
+           </div>
+
+           <div class="flex items-center gap-6 py-4 border-b border-[#2f3336]">
+              <span class="text-white font-bold">{{ tweet.retweetCount }} <span class="text-x-gray font-normal">Retweets</span></span>
+              <span class="text-white font-bold">{{ tweet.likes?.length ?? 0 }} <span class="text-x-gray font-normal">J'aime</span></span>
+           </div>
+        </div>
+
+        <!-- Reply Composer (Simplified) -->
+        <div class="px-4 py-3 border-b border-[#2f3336] flex gap-3">
+          <div class="w-10 h-10 rounded-full bg-gray-600 flex-shrink-0 overflow-hidden mt-1">
+            <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+          </div>
+          <form action="{{ route('tweets.store') }}" method="POST" class="flex-1">
+            {{ csrfField() }}
+            <input type="hidden" name="parentId" value="{{ tweet.id }}">
+            <textarea 
+              name="content"
+              rows="1"
+              class="w-full bg-transparent text-xl outline-none placeholder:text-[#71767b] resize-none mt-2" 
+              placeholder="Postez votre réponse"
+              @input="$el.style.height = 'auto'; $el.style.height = $el.scrollHeight + 'px'"
+            ></textarea>
+            <div class="flex justify-end mt-2">
+               <button type="submit" class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-1.5 px-4 rounded-full text-[15px]">Répondre</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Replies List -->
+        <div class="divide-y divide-[#2f3336]">
+          @each(reply in replies)
+            @include('components/tweets/tweet_card', { tweet: reply })
+          @end
+        </div>
+      </div>
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

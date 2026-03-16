@@ -1,0 +1,90 @@
+@component('components/layouts/main', { title: 'Paramètres / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <div class="flex flex-col h-full border-r border-[#2f3336]">
+      <!-- Header -->
+      <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] flex items-center gap-6 px-4 py-3">
+        <a href="javascript:history.back()" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+        </a>
+        <h2 class="text-xl font-bold">Paramètres</h2>
+      </div>
+
+      <div class="p-4 overflow-y-auto">
+        <section class="mb-8">
+          <h3 class="text-xl font-bold mb-4">Votre compte</h3>
+          <p class="text-x-gray text-[15px] mb-6">Consultez les informations de votre compte ou modifiez votre mot de passe.</p>
+
+          <div class="bg-black border border-[#2f3336] rounded-2xl overflow-hidden">
+             <!-- Changer le mot de passe section -->
+             <div x-data="{ open: false }" class="border-b border-[#2f3336] last:border-0">
+                <button @click="open = !open" class="w-full flex items-center justify-between p-4 hover:bg-[#181818] transition-colors text-left">
+                  <div>
+                    <span class="block font-bold">Changer votre mot de passe</span>
+                    <span class="block text-[13px] text-x-gray">Changez votre mot de passe à tout moment.</span>
+                  </div>
+                  <svg :class="open ? 'rotate-180' : ''" class="w-5 h-5 fill-x-gray transition-transform" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                </button>
+
+                <div x-show="open" x-collapse class="p-4 bg-[#080808]">
+                  <form action="{{ route('profile.updatePassword') }}" method="POST" class="flex flex-col gap-4">
+                    {{ csrfField() }}
+                    
+                    @if(flashMessages.has('errors.currentPassword'))
+                      <p class="text-x-red text-sm">{{ flashMessages.get('errors.currentPassword') }}</p>
+                    @end
+                    
+                    <div class="relative w-full group">
+                      <input type="password" name="currentPassword" id="currentPassword" class="peer w-full bg-black border border-[#333639] rounded px-3 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" placeholder=" " required>
+                      <label for="currentPassword" class="absolute left-3 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1">Mot de passe actuel</label>
+                    </div>
+
+                    <div class="relative w-full group">
+                      <input type="password" name="password" id="newPassword" class="peer w-full bg-black border border-[#333639] rounded px-3 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" placeholder=" " required minlength="8">
+                      <label for="newPassword" class="absolute left-3 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1">Nouveau mot de passe</label>
+                    </div>
+
+                    <div class="relative w-full group">
+                      <input type="password" name="password_confirmation" id="password_confirmation" class="peer w-full bg-black border border-[#333639] rounded px-3 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" placeholder=" " required>
+                      <label for="password_confirmation" class="absolute left-3 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1">Confirmer le nouveau mot de passe</label>
+                    </div>
+
+                    <div class="flex justify-end">
+                      <button type="submit" class="bg-white text-black font-bold px-6 py-2 rounded-full hover:bg-gray-200 transition-colors">
+                        Mettre à jour
+                      </button>
+                    </div>
+                  </form>
+                </div>
+             </div>
+
+             <!-- Déconnexion section -->
+             <div class="border-b border-[#2f3336] last:border-0">
+                <form action="{{ route('logout') }}" method="POST">
+                  {{ csrfField() }}
+                  <button type="submit" class="w-full flex items-center justify-between p-4 hover:bg-x-red/10 transition-colors text-left group">
+                    <div>
+                      <span class="block font-bold group-hover:text-x-red transition-colors">Se déconnecter</span>
+                      <span class="block text-[13px] text-x-gray">Fermer votre session actuelle.</span>
+                    </div>
+                    <svg class="w-5 h-5 fill-x-gray group-hover:fill-x-red transition-colors" viewBox="0 0 24 24"><path d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 012 2v2h-2V4H5v16h9v-2h2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2h9z"/></svg>
+                  </button>
+                </form>
+             </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

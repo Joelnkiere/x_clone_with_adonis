@@ -1,0 +1,74 @@
+@component('components/layouts/main', { title: 'Grok / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <div class="flex flex-col h-full bg-black">
+      <!-- Header -->
+      <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] flex items-center gap-6 px-4 py-3">
+        <h2 class="text-xl font-bold">Grok</h2>
+      </div>
+
+      <!-- Chat Container -->
+      <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-6" id="grok-chat" x-data="{ 
+        messages: [{ role: 'assistant', content: 'Bonjour ! Je suis Grok. Comment puis-je vous aider aujourd\'hui ?' }],
+        loading: false,
+        async analyzeProfile() {
+          this.loading = true;
+          this.messages.push({ role: 'user', content: 'Analyse mon profil et mes tweets.' });
+          try {
+            const res = await fetch('/grok/analyze');
+            const data = await res.json();
+            this.messages.push({ role: 'assistant', content: data.analysis });
+          } catch (e) {
+            this.messages.push({ role: 'assistant', content: 'Oups, une erreur est survenue lors de l\'analyse.' });
+          } finally {
+            this.loading = false;
+            this.$nextTick(() => { this.$el.scrollTop = this.$el.scrollHeight });
+          }
+        }
+      }">
+        <template x-for="msg in messages">
+          <div :class="msg.role === 'user' ? 'self-end bg-x-blue text-white rounded-2xl rounded-tr-none' : 'self-start bg-[#202327] text-white rounded-2xl rounded-tl-none'" class="max-w-[80%] p-4 text-[15px] leading-normal shadow-sm">
+            <p x-text="msg.content" class="whitespace-pre-wrap"></p>
+          </div>
+        </template>
+        
+        <div x-show="loading" class="self-start bg-[#202327] p-4 rounded-2xl rounded-tl-none flex items-center gap-2">
+           <div class="w-2 h-2 bg-x-gray rounded-full animate-bounce"></div>
+           <div class="w-2 h-2 bg-x-gray rounded-full animate-bounce [animation-delay:0.2s]"></div>
+           <div class="w-2 h-2 bg-x-gray rounded-full animate-bounce [animation-delay:0.4s]"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-4 flex flex-wrap gap-2" x-show="messages.length === 1">
+           <button @click="analyzeProfile()" class="bg-[#1d9bf01a] border border-x-blue text-x-blue px-4 py-2 rounded-full font-bold hover:bg-[#1d9bf033] transition-colors text-sm">
+             ✨ Analyser mes tweets
+           </button>
+           <button @click="messages.push({ role: 'user', content: 'Quelles sont les tendances ?' }); messages.push({ role: 'assistant', content: 'Les tendances actuelles incluent AdonisJS 6, le développement web moderne et bien sûr, l\'IA.' })" class="bg-[#202327] border border-[#2f3336] text-white px-4 py-2 rounded-full font-bold hover:bg-[#2f3336] transition-colors text-sm">
+             📈 Tendances actuelles
+           </button>
+        </div>
+      </div>
+
+      <!-- Input Bar (Simulated for UI) -->
+      <div class="p-4 border-t border-[#2f3336]">
+        <div class="relative flex items-center bg-[#202327] rounded-full px-4 py-2">
+           <input type="text" placeholder="Demandez n'importe quoi à Grok..." class="bg-transparent border-none outline-none flex-1 text-white py-2 placeholder:text-x-gray">
+           <button class="bg-white text-black p-2 rounded-full hover:bg-gray-200 transition-colors">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+           </button>
+        </div>
+      </div>
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

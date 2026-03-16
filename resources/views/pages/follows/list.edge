@@ -1,0 +1,85 @@
+@component('components/layouts/main', { title: `${type} / X` })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <div class="flex flex-col h-full border-r border-[#2f3336]">
+      <!-- Header -->
+      <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] flex items-center gap-6 px-4 py-1">
+        <a href="/{{ user.username }}" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+        </a>
+        <div class="flex flex-col">
+          <h2 class="text-xl font-bold">{{ user.fullName }}</h2>
+          <span class="text-x-gray text-[13px]">{{ '@' + user.username }}</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex border-b border-[#2f3336] text-[15px] font-bold text-x-gray">
+        <a href="{{ route('follows.followers', { username: user.username }) }}" class="flex-1 py-4 flex justify-center hover:bg-[#181818] transition-colors relative {{ type === 'Abonnés' ? 'text-white' : '' }}">
+          Abonnés
+          @if(type === 'Abonnés')
+            <div class="absolute bottom-0 w-14 h-1 bg-x-blue rounded-full"></div>
+          @end
+        </a>
+        <a href="{{ route('follows.following', { username: user.username }) }}" class="flex-1 py-4 flex justify-center hover:bg-[#181818] transition-colors relative {{ type === 'Abonnements' ? 'text-white' : '' }}">
+          Abonnements
+          @if(type === 'Abonnements')
+            <div class="absolute bottom-0 w-14 h-1 bg-x-blue rounded-full"></div>
+          @end
+        </a>
+      </div>
+
+      <!-- Users List -->
+      <div class="divide-y divide-[#2f3336]">
+        @each(u in users)
+          <div class="p-4 flex gap-3 hover:bg-[#030303] transition-colors cursor-pointer" onclick="window.location.href='/{{ u.username }}'">
+             <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden shrink-0">
+                <img src="https://ui-avatars.com/api/?name={{ u.fullName }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+             </div>
+             <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                   <div class="flex flex-col">
+                      <span class="font-bold text-white hover:underline">{{ u.fullName }}</span>
+                      <span class="text-x-gray">{{ '@' + u.username }}</span>
+                   </div>
+                   
+                   @if(auth.user && auth.user.id !== u.id)
+                    @let(isFollowed = auth.user.following?.find(f => f.followingId === u.id))
+                    <form action="{{ route(isFollowed ? 'follows.destroy' : 'follows.store', { id: u.id }) }}{{ isFollowed ? '?_method=DELETE' : '' }}" method="POST" @click.stop>
+                      {{ csrfField() }}
+                      @if(isFollowed)
+                        <button type="submit" class="font-bold py-1.5 px-4 rounded-full border border-[#536471] hover:text-x-red hover:bg-x-red/10 hover:border-x-red/50 transition-colors group text-[14px]">
+                          <span class="group-hover:hidden">Abonné</span>
+                          <span class="hidden group-hover:block">Se désabonner</span>
+                        </button>
+                      @else
+                        <button type="submit" class="font-bold py-1.5 px-4 rounded-full bg-white text-black hover:bg-gray-200 transition-colors text-[14px]">
+                          S'abonner
+                        </button>
+                      @end
+                    </form>
+                   @end
+                </div>
+                <p class="text-[15px] text-white mt-1">{{ u.bio || '' }}</p>
+             </div>
+          </div>
+        @else
+          <div class="p-8 text-center">
+            <h2 class="text-2xl font-bold">Aucun utilisateur ici</h2>
+          </div>
+        @end
+      </div>
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

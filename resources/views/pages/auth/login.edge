@@ -1,34 +1,60 @@
-@layout()
-  <div class="form-container">
-    <div>
-      <h1> Login </h1>
-      <p>
-        Enter your email and password below to log in
-      </p>
+@component('components/layouts/auth', { title: 'Se connecter à X / X' })
+  @slot('main')
+    <div class="flex flex-col gap-5 w-full">
+      <form action="{{ route('login.store') }}" method="POST" class="flex flex-col gap-4 w-full">
+        {{ csrfField() }}
+        
+        @error('auth')
+          <div class="bg-[#f4212e]/10 text-[#f4212e] rounded p-3 text-[15px]">
+            L'adresse e-mail ou le mot de passe est incorrect.
+          </div>
+        @end
+
+        <!-- Floating label input for Email -->
+        <div class="relative w-full group">
+          <input 
+            type="email" 
+            name="email" 
+            id="email" 
+            class="peer w-full bg-black border border-[#333639] rounded text-white px-2 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" 
+            placeholder=" "
+            required
+            value="{{ old('email', '') }}"
+          >
+          <label 
+            for="email" 
+            class="absolute left-2 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-focus:-translate-y-0 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1 peer-[:not(:placeholder-shown)]:-translate-y-0"
+          >
+            Téléphone, e-mail ou nom d'utilisateur
+          </label>
+        </div>
+
+        <!-- Floating label input for Password -->
+        <div class="relative w-full group mt-1">
+          <input 
+            type="password" 
+            name="password" 
+            id="password" 
+            class="peer w-full bg-black border border-[#333639] rounded text-white px-2 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" 
+            placeholder=" "
+            required
+          >
+          <label 
+            for="password" 
+            class="absolute left-2 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-focus:-translate-y-0 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1 peer-[:not(:placeholder-shown)]:-translate-y-0"
+          >
+            Mot de passe
+          </label>
+        </div>
+
+        <button type="submit" class="bg-white hover:bg-gray-200 text-black font-bold text-[15px] py-3.5 mt-2 rounded-full w-full max-w-[300px] transition-colors">
+          Se connecter
+        </button>
+      </form>
+      
+      <div class="mt-8 text-x-gray text-[15px]">
+        Vous n'avez pas de compte ? <a href="/signup" class="text-x-blue hover:underline">Inscrivez-vous</a>
+      </div>
     </div>
-
-    <div>
-      @form({ route: 'session.store', method: 'POST' })
-        <div>
-          @field.root({ name: 'email' })
-            @!field.label({ text: 'Email' })
-            @!input.control({ type: 'email' })
-            @!field.error()
-          @end
-        </div>
-
-        <div>
-          @field.root({ name: 'password' })
-            @!field.label({ text: 'Password' })
-            @!input.control({ type: 'password' })
-            @!field.error()
-          @end
-        </div>
-
-        <div>
-          @!button({ text: 'Login', type: 'submit' })
-        </div>
-      @end
-    </div>
-  </div>
+  @end
 @end

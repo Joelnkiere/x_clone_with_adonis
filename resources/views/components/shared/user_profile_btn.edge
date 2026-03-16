@@ -1,0 +1,58 @@
+<!-- Composant parent gérant l'état du dropdown (Alpine.js) -->
+<div class="relative w-full" x-data="{ open: false }" @click.away="open = false">
+  
+  <!-- Bouton Profil -->
+  <button 
+    @click="open = !open"
+    class="w-12 h-12 xl:w-full xl:max-w-[259px] xl:h-[64px] flex items-center justify-center xl:justify-between p-2 xl:p-3 xl:hover:bg-[#181818] transition-colors rounded-full text-left"
+  >
+    <div class="flex items-center gap-3 overflow-hidden">
+      <!-- Avatar -->
+      <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden flex-shrink-0">
+        <img 
+          src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" 
+          alt="{{ auth.user?.fullName ?? 'Profil' }}" 
+          class="w-full h-full object-cover"
+        >
+      </div>
+      
+      <!-- Info (Masqué sur mobile/tablette) -->
+      <div class="hidden xl:flex flex-col flex-1 min-w-0">
+        <span class="font-bold text-[15px] truncate">{{ auth.user?.fullName ?? 'Utilisateur' }}</span>
+        <span class="text-x-gray text-[15px] truncate">{{ '@' + (auth.user?.username ?? 'utilisateur') }}</span>
+      </div>
+    </div>
+    
+    <!-- 3 points (Masqués sur mobile/tablette) -->
+    <div class="hidden xl:block flex-shrink-0 ml-2">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"></path></g></svg>
+    </div>
+  </button>
+
+  <!-- Dropdown Menu -->
+  <div 
+    x-show="open" 
+    x-transition:enter="transition ease-out duration-100"
+    x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-75"
+    x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+    x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+    class="absolute bottom-full left-0 xl:left-auto xl:right-0 mb-2 w-[300px] bg-black border border-[#2f3336] rounded-2xl shadow-[0_0_15px_rgba(255,255,255,0.2)] overflow-hidden z-50 text-[15px] font-bold py-3"
+    style="display:none;"
+  >
+    <a href="/{{ auth.user?.username ?? '' }}" class="block px-4 py-3 hover:bg-[#181818] transition-colors">
+      Afficher le profil
+    </a>
+    
+    <div class="h-px bg-[#2f3336] my-1"></div>
+    
+    <form action="{{ route('logout') }}" method="POST" class="w-full">
+      {{ csrfField() }}
+      <button type="submit" class="w-full text-left px-4 py-3 hover:bg-[#181818] transition-colors truncate">
+        Se déconnecter de {{ '@' + (auth.user?.username ?? 'utilisateur') }}
+      </button>
+    </form>
+  </div>
+
+</div>

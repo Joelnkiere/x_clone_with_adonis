@@ -1,23 +1,181 @@
-@layout()
-  <div class="hero">
-    <h1>It works — welcome to the simplicity of a Hypermedia app</h1>
-    <p>A lightweight foundation for building modern web interfaces — straightforward, flexible, and true to the web's core simplicity.</p>
-  </div>
+@component('components/layouts/main', { title: 'Accueil / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
 
-  <div class="cards">
-    <a href="https://insiders.adonisjs.com/docs/v7-alpha/introduction" target="_blank">
-      <h3>Official Docs &nbsp;›</h3>
-      <p>Comprehensive reference for building with AdonisJS</p>
-    </a>
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
 
-    <a href="https://adocasts.com/" target="_blank">
-      <h3>Adocasts &nbsp;›</h3>
-      <p>Guided video tutorials for everyday development</p>
-    </a>
+  @slot('main')
+    <!-- En-tête (Sticky) -->
+    <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336]">
+      <div class="flex sm:hidden h-14 items-center justify-center border-b border-[#2f3336] relative w-full">
+        <!-- Avatar Mobile -->
+        <a href="/{{ auth.user?.username }}" class="absolute left-4 w-8 h-8 rounded-full bg-gray-600 overflow-hidden">
+          <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" alt="Profil" class="w-full h-full object-cover">
+        </a>
+        <!-- Logo Mobile -->
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-6 h-6 fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+      </div>
 
-    <a href="https://discord.gg/vDcEjq6" target="_blank">
-      <h3>Discord &nbsp;›</h3>
-      <p>Connect with developers building with AdonisJS every day</p>
-    </a>
-  </div>
+      <!-- Onglets Pour vous / Abonné -->
+      <div class="flex items-center justify-between px-4 h-14 text-[15px]">
+        <div class="flex flex-1 justify-center relative cursor-pointer hover:bg-white/5 transition-colors h-full">
+          <div class="font-bold relative flex items-center h-full">
+            Pour vous
+            <div class="absolute bottom-0 left-0 w-full h-[4px] bg-x-blue rounded-full"></div>
+          </div>
+        </div>
+        <div class="flex flex-1 justify-center relative cursor-pointer hover:bg-white/5 transition-colors h-full text-x-gray">
+          <div class="font-medium flex items-center h-full">
+            Abonnements
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compositeur de Tweet (Caché sur mobile) -->
+    <div class="hidden sm:flex px-4 py-3 border-b border-[#2f3336] gap-3">
+      <div class="w-10 h-10 rounded-full bg-gray-600 flex-shrink-0 overflow-hidden mt-1">
+        <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" alt="Profil" class="w-full h-full object-cover">
+      </div>
+      
+      <div class="flex-1" x-data="{ content: '', maxLen: 280, mediaPreview: null }">
+        <form action="{{ route('tweets.store') }}" method="POST" enctype="multipart/form-data">
+          {{ csrfField() }}
+          
+          <textarea 
+            name="content"
+            x-model="content"
+            rows="1"
+            class="w-full bg-transparent text-xl outline-none placeholder:text-[#71767b] resize-none mt-2 overflow-hidden" 
+            placeholder="Quoi de neuf ?"
+            x-ref="textarea"
+            @input="$refs.textarea.style.height = 'auto'; $refs.textarea.style.height = $refs.textarea.scrollHeight + 'px'"
+          ></textarea>
+
+          <!-- Aperçu du média -->
+          <template x-if="mediaPreview">
+            <div class="relative mt-3 rounded-2xl overflow-hidden border border-[#2f3336]">
+              <button 
+                type="button" 
+                @click="mediaPreview = null; $refs.fileInput.value = ''"
+                class="absolute top-2 left-2 bg-black/70 hover:bg-black/50 text-white rounded-full p-1.5 transition-colors"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-current"><g><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></g></svg>
+              </button>
+              <img :src="mediaPreview" class="max-w-full h-auto brightness-90">
+            </div>
+          </template>
+          
+          <div class="border-t border-[#2f3336] pt-3 mt-3 w-full" x-show="content.length > 0" x-transition>
+            <p class="text-x-blue text-[13px] font-bold mb-3 flex items-center gap-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><g><path d="M12 1.75C6.34 1.75 1.75 6.34 1.75 12S6.34 22.25 12 22.25 22.25 17.66 22.25 12 17.66 1.75 12 1.75zm-.25 10.48L10.5 17.5l-2-1.5 1.5-4.36L6.53 10h4.53l1.19-3.5 1.19 3.5h4.53l-3.47 1.62z"></path></g></svg>
+              Tout le monde peut répondre
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex gap-0.5 text-x-blue -ml-2">
+              <input 
+                type="file" 
+                name="media" 
+                x-ref="fileInput" 
+                class="hidden" 
+                accept="image/*,video/*"
+                @change="const file = $event.target.files[0]; if (file) { mediaPreview = URL.createObjectURL(file) }"
+              >
+              <button type="button" @click="$refs.fileInput.click()" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors" aria-label="Média">
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M3 5.5C3 4.119 4.119 3 5.5 3h13C19.881 3 21 4.119 21 5.5v13c0 1.381-1.119 2.5-2.5 2.5h-13C4.119 21 3 19.881 3 18.5v-13zM5.5 5c-.276 0-.5.224-.5.5v9.086l3-3 3 3 5-5 3 3V5.5c0-.276-.224-.5-.5-.5h-13zM19 15.414l-3-3-5 5-3-3-3 3V18.5c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-3.086zM9.75 7C8.784 7 8 7.784 8 8.75s.784 1.75 1.75 1.75 1.75-.784 1.75-1.75S10.716 7 9.75 7z"></path></g></svg>
+              </button>
+              <button 
+                type="button" 
+                class="p-2 hover:bg-x-blue/10 rounded-full transition-colors relative group" 
+                aria-label="Grok"
+                @click="if (content.length > 5) {
+                  const res = await fetch('{{ route('grok.hashtags') }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrfToken }}' },
+                    body: JSON.stringify({ content })
+                  });
+                  const data = await res.json();
+                  if (data.hashtags) {
+                    content += ' ' + data.hashtags.join(' ');
+                  }
+                }"
+              >
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm4-8a4 4 0 11-8 0 4 4 0 018 0z"></path></g></svg>
+                <div class="absolute bottom-full mb-2 hidden group-hover:block bg-[#333] border border-[#444] text-white text-[11px] px-2 py-1 rounded shadow-lg whitespace-nowrap z-50">Suggérer des hashtags (Grok)</div>
+              </button>
+              <button type="button" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors hidden md:block" aria-label="Sondage">
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M19 4H5C3.343 4 2 5.343 2 7v10c0 1.657 1.343 3 3 3h14c1.657 0 3-1.343 3-3V7c0-1.657-1.343-3-3-3zm1 13c0 .552-.448 1-1 1H5c-.552 0-1-.448-1-1V7c0-.552.448-1 1-1h14c.552 0 1 .448 1 1v10zM5.5 14h13v2h-13v-2zm0-4h13v2h-13v-2zm0-4h13v2h-13V6z"></path></g></svg>
+              </button>
+              <button type="button" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors" aria-label="Emoji">
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M8 9.5C8 8.119 8.672 7 9.5 7S11 8.119 11 9.5 10.328 12 9.5 12 8 10.881 8 9.5zm6.5 0c0-1.381.672-2.5 1.5-2.5s1.5 1.119 1.5 2.5-.672 2.5-1.5 2.5-1.5-1.119-1.5-2.5zM12 16c-2.224 0-3.021-2.227-3.051-2.316l-1.897.633C7.1 14.537 8.345 18 12 18s4.9-3.463 4.949-3.683l-1.898-.633C14.979 13.979 14.181 16 12 16zm10-4c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10zm-2 0c0-4.411-3.589-8-8-8s-8 3.589-8 8 3.589 8 8 8 8-3.589 8-8z"></path></g></svg>
+              </button>
+              <button type="button" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors hidden md:block" aria-label="Programmer">
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M6 3V2h2v1h8V2h2v1h1.5C20.88 3 22 4.12 22 5.5v13c0 1.38-1.12 2.5-2.5 2.5h-15C3.12 21 2 19.88 2 18.5v-13C2 4.12 3.12 3 4.5 3H6zm14 2.5c0-.28-.22-.5-.5-.5h-15c-.28 0-.5.22-.5.5V7h16V5.5zM20 9H4v9.5c0 .28.22.5.5.5h15c.28 0 .5-.22.5-.5V9zm-8.5 2.5h2v4.09l3.07 1.77-.98 1.7L11.5 16.5V11.5z"></path></g></svg>
+              </button>
+              <button type="button" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors disabled:opacity-50" aria-label="Localisation" disabled>
+                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M12 7c-1.93 0-3.5 1.57-3.5 3.5S10.07 14 12 14s3.5-1.57 3.5-3.5S13.93 7 12 7zm0 5c-.827 0-1.5-.673-1.5-1.5S11.173 9 12 9s1.5.673 1.5 1.5S12.827 12 12 12zm0-10c-4.687 0-8.5 3.813-8.5 8.5 0 5.967 7.621 11.116 7.945 11.334l.555.37.555-.37c.324-.218 7.945-5.367 7.945-11.334C20.5 5.813 16.687 2 12 2zm0 17.77c-3.172-2.43-6.5-6.14-6.5-9.27C5.5 6.916 8.416 4 12 4s6.5 2.916 6.5 6.5c0 3.13-3.328 6.84-6.5 9.27z"></path></g></svg>
+              </button>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <!-- Anneau compteur -->
+              <div class="relative w-8 h-8 flex items-center justify-center" x-show="content.length > 0">
+                <svg class="w-8 h-8 -rotate-90" viewBox="0 0 32 32">
+                  <circle cx="16" cy="16" r="13" fill="none" stroke="#2f3336" stroke-width="2.5"/>
+                  <circle cx="16" cy="16" r="13" fill="none" 
+                    :stroke="content.length > 260 ? '#f4212e' : content.length > 220 ? '#ffd400' : '#1d9bf0'"
+                    stroke-width="2.5" stroke-dasharray="81.7" 
+                    :stroke-dashoffset="81.7 - (81.7 * content.length / maxLen)"
+                    class="transition-all duration-100"/>
+                </svg>
+                <span class="absolute text-xs font-bold" 
+                  :class="content.length > 260 ? 'text-red-500' : 'text-[#71767b]'"
+                  x-show="content.length > 220" 
+                  x-text="maxLen - content.length"></span>
+              </div>
+              
+              <div class="w-px h-7 bg-[#2f3336]" x-show="content.length > 0"></div>
+              
+              <button 
+                type="submit" 
+                :disabled="content.trim().length === 0"
+                class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-[6px] px-4 rounded-full disabled:opacity-50 transition-colors text-[15px]"
+              >Poster</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Nouveaux posts au-dessus de la timeline (Optionnel/Faux bouton pour le design) -->
+    <div class="border-b border-[#2f3336]">
+       <button class="w-full py-3 text-x-blue text-[15px] hover:bg-white/5 transition-colors border-b border-[#2f3336]">
+         Voir 70 nouveaux posts
+       </button>
+    </div>
+
+    <!-- Timeline des tweets -->
+    <div class="divide-y divide-[#2f3336]">
+      @if(tweets.length === 0)
+        <div class="p-8 text-center bg-black">
+          <h2 class="text-3xl font-extrabold mb-2">Bienvenue sur X !</h2>
+          <p class="text-[15px] text-x-gray mb-6">C'est le meilleur endroit pour voir ce qui se passe dans le monde. Trouvez des personnes ou des sujets à suivre maintenant.</p>
+          <a href="/explore" class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-3 px-8 rounded-full transition-colors text-[15px]">C'est parti</a>
+        </div>
+      @else
+        @each(tweet in tweets)
+          @include('components/tweets/tweet_card')
+        @end
+      @end
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
 @end

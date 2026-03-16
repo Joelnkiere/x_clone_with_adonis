@@ -1,0 +1,69 @@
+<!-- Éléments de navigation -->
+<nav class="flex flex-col items-center xl:items-start gap-1 xl:gap-2 w-full mt-2">
+  <a href="/" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] fill-current" :class="{ 'font-bold': window.location.pathname === '/' }"><g><path d="M12 1.696L.622 8.807l1.06 1.696L3 9.679V19.5C3 20.881 4.119 22 5.5 22h13c1.381 0 2.5-1.119 2.5-2.5V9.679l1.318.824 1.06-1.696L12 1.696zM12 16.5c-1.933 0-3.5-1.567-3.5-3.5s1.567-3.5 3.5-3.5 3.5 1.567 3.5 3.5-1.567 3.5-3.5 3.5z"></path></g></svg>
+      <span class="hidden xl:block" :class="{ 'font-bold': window.location.pathname === '/' }">Accueil</span>
+    </div>
+  </a>
+
+  <a href="/explore" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] fill-current" :class="{ 'font-bold': window.location.pathname === '/explore' }"><g><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z"></path></g></svg>
+      <span class="hidden xl:block" :class="{ 'font-bold': window.location.pathname === '/explore' }">Explorer</span>
+    </div>
+  </a>
+
+  <!-- Faux lien Notifications -->
+  <a href="#" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <div class="relative">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] fill-current"><g><path d="M19.993 9.042C19.48 5.017 16.054 2 11.996 2s-7.484 3.017-7.997 7.042l-.422 3.376c-.22 1.761-.95 3.39-2.094 4.67-.183.205-.157.536.06.708.067.054.15.082.235.082h16.438c.276 0 .5-.224.5-.5 0-.085-.028-.168-.082-.235-1.144-1.28-1.874-2.91-2.094-4.671l-.422-3.376zM14.962 19h-5.93c.27 1.346 1.455 2.375 2.894 2.496.024.003.048.004.072.004 1.47 0 2.684-1.077 2.964-2.5z"></path></g></svg>
+        <div class="absolute -top-1 -right-1 bg-x-blue text-white text-[11px] font-bold w-[18px] h-[18px] rounded-full flex items-center justify-center border-2 border-black">2</div>
+      </div>
+      <span class="hidden xl:block">Notifications</span>
+    </div>
+  </a>
+
+  <!-- Faux lien Messages -->
+  <a href="#" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] fill-current"><g><path d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13zm2.5-.5c-.276 0-.5.224-.5.5v2.764l8 3.638 8-3.636V5.5c0-.276-.224-.5-.5-.5h-15zm15.5 5.463l-8 3.636-8-3.638V18.5c0 .276.224.5.5.5h15c.276 0 .5-.224.5-.5v-8.037z"></path></g></svg>
+      <span class="hidden xl:block">Messages</span>
+    </div>
+  </a>
+
+  <a href="{{ route('grok.page') }}" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] {{ request.url() === route('grok.page') ? 'fill-white font-bold' : 'fill-none stroke-white stroke-2' }}">
+        <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="hidden xl:block {{ request.url() === route('grok.page') ? 'font-bold' : '' }}">Grok</span>
+    </div>
+  </a>
+
+  <a href="/{{ auth.user?.username }}" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] fill-current" :class="{ 'font-bold': window.location.pathname === '/{{ auth.user?.username }}' }"><g><path d="M12 11.816c1.355 0 2.872-.15 3.84-1.256.814-.93 1.077-2.367.806-4.392-.38-2.825-2.116-4.512-4.646-4.512S7.734 3.343 7.354 6.168c-.271 2.025-.008 3.462.806 4.392.968 1.106 2.485 1.256 3.84 1.256zM8.84 6.368c.162-1.2.787-3.212 3.16-3.212s2.998 2.013 3.16 3.212c.207 1.55.056 2.627-.45 3.205-.455.52-1.266.743-2.71.743s-2.255-.223-2.71-.743c-.506-.578-.657-1.656-.45-3.205zm11.44 12.868c-.877-3.526-4.282-5.99-8.28-5.99s-7.403 2.464-8.28 5.99c-.172.692-.028 1.4.395 1.94.408.52 1.04.82 1.733.82h12.304c.693 0 1.325-.3 1.733-.82.424-.54.567-1.247.394-1.94zm-1.576 1.016c-.126.16-.316.246-.552.246H5.848c-.235 0-.426-.085-.552-.246-.137-.174-.18-.412-.12-.654.71-2.855 3.517-4.85 6.824-4.85s6.114 1.994 6.824 4.85c.06.241.017.48-.12.654z"></path></g></svg>
+      <span class="hidden xl:block" :class="{ 'font-bold': window.location.pathname === '/{{ auth.user?.username }}' }">Profil</span>
+    </div>
+  </a>
+
+  <a href="{{ route('profile.settings') }}" class="group flex items-center xl:px-4 p-3 rounded-full hover:bg-[#181818] transition-colors text-xl w-fit">
+    <div class="relative flex items-center gap-5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[26.25px] h-[26.25px] {{ request.url() === route('profile.settings') ? 'fill-white font-bold' : 'fill-none stroke-white stroke-2' }}">
+        <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 12a3 3 0 106 0 3 3 0 00-6 0z" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="hidden xl:block {{ request.url() === route('profile.settings') ? 'font-bold' : '' }}">Paramètres</span>
+    </div>
+  </a>
+
+  <!-- Bouton Poster — ouvre le composant modal Alpine -->
+  <button
+    @click="$dispatch('open-compose')"
+    class="w-12 h-12 xl:w-[90%] xl:h-[52px] bg-x-blue hover:bg-x-blue-hover transition-colors rounded-full flex items-center justify-center mt-3 shadow-md"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="w-6 h-6 fill-white xl:hidden"><g><path d="M23 3c-6.62-.1-10.38 2.421-13.05 6.095C7.29 12.704 6 17.18 6 20h2c0-3.14 1.28-7.648 3.94-10.905C14.62 5.42 18.38 3.1 23 3z"></path><path d="M12.5 13.5v9h-2v-9h2zm-2-9V11h2V4.5h-2z"></path></g></svg>
+    <span class="hidden xl:block font-bold text-white text-[17px]">Poster</span>
+  </button>
+</nav>
