@@ -2,18 +2,32 @@ import { UserSchema } from '#database/schema'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+import { hasMany } from '@adonisjs/lucid/orm'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
+import Tweet from '#models/tweet'
+import Follow from '#models/follow'
+import Like from '#models/like'
+import Block from '#models/block'
 
-/**
- * User model represents a user in the application.
- * It extends UserSchema and includes authentication capabilities
- * through the withAuthFinder mixin.
- */
-export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  /**
-   * Get the user's initials from their full name or email.
-   * Returns the first letter of first and last name if available,
-   * otherwise returns the first two characters of the email username.
-   */
+export default class User extends compose(
+  UserSchema,
+  withAuthFinder(() => hash.use('scrypt'), { uids: ['email', 'username'] })
+) {
+  @hasMany(() => Tweet)
+  declare tweets: HasMany<typeof Tweet>
+
+  @hasMany(() => Follow, { foreignKey: 'followerId' })
+  declare following: HasMany<typeof Follow>
+
+  @hasMany(() => Follow, { foreignKey: 'followingId' })
+  declare followers: HasMany<typeof Follow>
+
+  @hasMany(() => Like)
+  declare likes: HasMany<typeof Like>
+
+  @hasMany(() => Block, { foreignKey: 'blockerId' })
+  declare blocking: HasMany<typeof Block>
+
   get initials() {
     const [first, last] = this.fullName ? this.fullName.split(' ') : this.email.split('@')
     if (first && last) {
