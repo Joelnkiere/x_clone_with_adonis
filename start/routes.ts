@@ -1,30 +1,130 @@
 /*
 |--------------------------------------------------------------------------
-| Routes file
+| Fichier des routes
 |--------------------------------------------------------------------------
 |
-| The routes file is used for defining the HTTP routes.
+| Ce fichier définit toutes les routes HTTP de l'application X Clone.
+| Les routes sont regroupées par domaine fonctionnel.
 |
 */
 
 import { middleware } from '#start/kernel'
-import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
-router.on('/').render('pages/home').as('home')
+const TweetsController = () => import('#controllers/tweets_controller')
+const CommentsController = () => import('#controllers/comments_controller')
+const RetweetsController = () => import('#controllers/retweets_controller')
+const ProfileController = () => import('#controllers/profile_controller')
+const SessionController = () => import('#controllers/session_controller')
+const NewAccountController = () => import('#controllers/new_account_controller')
+const LikesController = () => import('#controllers/likes_controller')
+const FollowsController = () => import('#controllers/follows_controller')
+const GrokController = () => import('#controllers/grok_controller')
+const BlocksController = () => import('#controllers/blocks_controller')
 
+/*
+|--------------------------------------------------------------------------
+| Routes publiques — Authentification
+|--------------------------------------------------------------------------
+| Accessibles uniquement aux visiteurs non connectés (middleware guest)
+*/
 router
   .group(() => {
-    router.get('signup', [controllers.NewAccount, 'create'])
-    router.post('signup', [controllers.NewAccount, 'store'])
+    // Page d'inscription
+    router.get('/signup', [NewAccountController, 'create']).as('signup')
+    router.post('/signup', [NewAccountController, 'store']).as('signup.store')
 
-    router.get('login', [controllers.Session, 'create'])
-    router.post('login', [controllers.Session, 'store'])
+    // Page de connexion
+    router.get('/login', [SessionController, 'create']).as('login')
+    router.post('/login', [SessionController, 'store']).as('login.store')
   })
   .use(middleware.guest())
 
+/*
+|--------------------------------------------------------------------------
+| Routes protégées — Utilisateurs authentifiés
+|--------------------------------------------------------------------------
+| Toutes ces routes nécessitent d'être connecté (middleware auth)
+*/
 router
   .group(() => {
-    router.post('logout', [controllers.Session, 'destroy'])
+    // -----------------------------------------------
+    // Timeline principale (home)
+    // -----------------------------------------------
+    router.get('/', [TweetsController, 'index']).as('home')
+
+    // -----------------------------------------------
+    // Explore — stub, redirects to home for now
+    // -----------------------------------------------
+    router.get('/explore', ({ response }) => response.redirect().toRoute('home')).as('explore')
+
+    // -----------------------------------------------
+    // Déconnexion
+    // -----------------------------------------------
+    router.post('/logout', [SessionController, 'destroy']).as('logout')
+
+    // -----------------------------------------------
+    // Tweets — Création, suppression, réponse
+    // -----------------------------------------------
+    router.get('/tweets', [TweetsController, 'index'])
+    router.get('/:username/status/:id', [TweetsController, 'show']).as('tweets.show')
+    router.post('/tweets', [TweetsController, 'store']).as('tweets.store')
+    router.put('/tweets/:id', [TweetsController, 'update']).as('tweets.update')
+    router.delete('/tweets/:id', [TweetsController, 'destroy']).as('tweets.destroy')
+
+    // Commentaires
+    router.post('/comments', [CommentsController, 'store']).as('comments.store')
+    router.delete('/comments/:id', [CommentsController, 'destroy']).as('comments.destroy')
+
+    // Retweets
+    router.post('/tweets/:id/retweet', [RetweetsController, 'store']).as('tweets.retweet')
+    router.delete('/tweets/:id/retweet', [RetweetsController, 'destroy']).as('tweets.unretweet')
+    router
+      .get('/compose/tweet', ({ response }) => response.redirect().toRoute('home'))
+      .as('compose.tweet')
+
+    // -----------------------------------------------
+    // Likes — Liker / Déliker un tweet
+    // -----------------------------------------------
+    router.post('/tweets/:id/like', [LikesController, 'store']).as('likes.store')
+    router.delete('/tweets/:id/like', [LikesController, 'destroy']).as('likes.destroy')
+
+    // -----------------------------------------------
+    // Follows — Suivre / Ne plus suivre / Listes
+    // -----------------------------------------------
+    router.get('/:username/followers', [FollowsController, 'followers']).as('follows.followers')
+    router.get('/:username/following', [FollowsController, 'following']).as('follows.following')
+    router.post('/users/:id/follow', [FollowsController, 'store']).as('follows.store')
+    router.delete('/users/:id/follow', [FollowsController, 'destroy']).as('follows.destroy')
+
+    // -----------------------------------------------
+    // Blocks — Bloquer / Débloquer un utilisateur
+    // -----------------------------------------------
+    router.post('/users/:id/block', [BlocksController, 'store']).as('blocks.store')
+    router.delete('/users/:id/block', [BlocksController, 'destroy']).as('blocks.destroy')
+
+    // -----------------------------------------------
+    // Profile & Settings
+    // -----------------------------------------------
+    router.post('/settings/profile', [ProfileController, 'update']).as('profile.update')
+    router.get('/settings', [ProfileController, 'settings']).as('profile.settings')
+    router.post('/settings/password', [ProfileController, 'updatePassword']).as('profile.updatePassword')
+
+    // -----------------------------------------------
+    // Grok IA — Génération de tweets, hashtags, analyse
+    // -----------------------------------------------
+    router.get('/grok', [GrokController, 'index']).as('grok.page')
+    router.get('/grok/analyze', [GrokController, 'analyze']).as('grok.analyze')
+    router.post('/grok/generate', [GrokController, 'generate']).as('grok.generate')
   })
   .use(middleware.auth())
+
+/*
+|--------------------------------------------------------------------------
+| Routes publiques — Profils utilisateurs
+|--------------------------------------------------------------------------
+| Accessible aux visiteurs et aux utilisateurs authentifiés
+| ATTENTION : cette route doit être définie en dernière position
+|             car elle capture tout paramètre /:username
+*/
+router.get('/:username', [ProfileController, 'show']).as('profile.show')
