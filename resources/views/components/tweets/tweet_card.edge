@@ -1,9 +1,21 @@
 <!-- Tweet Article -->
 @if(tweet)
 <article 
-  class="p-4 border-b border-[#2f3336] hover:bg-[#030303] transition-colors cursor-pointer flex gap-3"
+  class="p-4 border-b border-[#2f3336] hover:bg-[#030303] transition-colors cursor-pointer flex flex-col gap-1"
   @click="if (!$event.target.closest('a, button, form')) { window.location.href = '{{ route('tweets.show', { username: tweet.user.username, id: tweet.id }) }}' }"
 >
+  @if(retweetedBy)
+    <div class="flex items-center gap-2 text-x-gray text-[13px] font-bold ml-10 mb-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
+      @if(auth.user && retweetedBy.id === auth.user.id)
+        <span>Vous avez republié</span>
+      @else
+        <span>{{ retweetedBy.fullName }} a republié</span>
+      @end
+    </div>
+  @endif
+
+  <div class="flex gap-3">
   <!-- Avatar -->
   <a href="/{{ tweet.user.username }}" class="w-10 h-10 rounded-full bg-gray-600 flex-shrink-0 overflow-hidden hover:opacity-80 transition-opacity">
     <img src="https://ui-avatars.com/api/?name={{ tweet.user.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" alt="{{ tweet.user.fullName }}" class="w-full h-full object-cover">
@@ -145,9 +157,9 @@
                 <div class="w-10 h-10 rounded-full bg-gray-600 overflow-hidden shrink-0">
                    <img src="https://ui-avatars.com/api/?name={{ auth.user?.fullName ?? 'U' }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
                 </div>
-                <form action="{{ route('tweets.store') }}" method="POST" class="flex-1">
+                <form action="{{ route('comments.store') }}" method="POST" class="flex-1">
                    {{ csrfField() }}
-                   <input type="hidden" name="parentId" value="{{ tweet.id }}">
+                   <input type="hidden" name="tweetId" value="{{ tweet.id }}">
                    <textarea 
                      name="content"
                      x-model="replyContent"
@@ -169,13 +181,17 @@
         </div>
       </div>
 
-      <!-- Retweet (Faux bouton) -->
-      <button class="flex items-center gap-1 group">
-        <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#00ba7c1a] group-hover:text-x-green flex items-center justify-center transition-colors">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
-        </div>
-        <span class="text-[13px] group-hover:text-x-green transition-colors">{{ tweet.retweetCount || '' }}</span>
-      </button>
+      <!-- Retweet -->
+      @let(isRetweeted = auth.user ? tweet.retweets?.find(r => r.userId === auth.user.id) : false)
+      <form action="{{ route(isRetweeted ? 'tweets.unretweet' : 'tweets.retweet', { id: tweet.id }) }}{{ isRetweeted ? '?_method=DELETE' : '' }}" method="POST" @click.stop>
+        {{ csrfField() }}
+        <button type="submit" class="flex items-center gap-1 group {{ isRetweeted ? 'text-x-green' : 'text-x-gray' }}">
+          <div class="w-[34.75px] h-[34.75px] rounded-full group-hover:bg-[#00ba7c1a] group-hover:text-x-green flex items-center justify-center transition-colors">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"></path></g></svg>
+          </div>
+          <span class="text-[13px] group-hover:text-x-green transition-colors">{{ tweet.retweetCount || '' }}</span>
+        </button>
+      </form>
 
       <!-- J'aime (Vrai bouton) -->
       @let(isLiked = auth.user ? tweet.likes?.find(like => like.userId === auth.user.id) : false)

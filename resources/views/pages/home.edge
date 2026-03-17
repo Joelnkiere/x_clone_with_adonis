@@ -89,25 +89,6 @@
               <button type="button" @click="$refs.fileInput.click()" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors" aria-label="Média">
                 <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M3 5.5C3 4.119 4.119 3 5.5 3h13C19.881 3 21 4.119 21 5.5v13c0 1.381-1.119 2.5-2.5 2.5h-13C4.119 21 3 19.881 3 18.5v-13zM5.5 5c-.276 0-.5.224-.5.5v9.086l3-3 3 3 5-5 3 3V5.5c0-.276-.224-.5-.5-.5h-13zM19 15.414l-3-3-5 5-3-3-3 3V18.5c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-3.086zM9.75 7C8.784 7 8 7.784 8 8.75s.784 1.75 1.75 1.75 1.75-.784 1.75-1.75S10.716 7 9.75 7z"></path></g></svg>
               </button>
-              <button 
-                type="button" 
-                class="p-2 hover:bg-x-blue/10 rounded-full transition-colors relative group" 
-                aria-label="Grok"
-                @click="if (content.length > 5) {
-                  const res = await fetch('{{ route('grok.hashtags') }}', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrfToken }}' },
-                    body: JSON.stringify({ content })
-                  });
-                  const data = await res.json();
-                  if (data.hashtags) {
-                    content += ' ' + data.hashtags.join(' ');
-                  }
-                }"
-              >
-                <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm4-8a4 4 0 11-8 0 4 4 0 018 0z"></path></g></svg>
-                <div class="absolute bottom-full mb-2 hidden group-hover:block bg-[#333] border border-[#444] text-white text-[11px] px-2 py-1 rounded shadow-lg whitespace-nowrap z-50">Suggérer des hashtags (Grok)</div>
-              </button>
               <button type="button" class="p-2 hover:bg-x-blue/10 rounded-full transition-colors hidden md:block" aria-label="Sondage">
                 <svg viewBox="0 0 24 24" class="w-[18.75px] h-[18.75px] fill-current"><g><path d="M19 4H5C3.343 4 2 5.343 2 7v10c0 1.657 1.343 3 3 3h14c1.657 0 3-1.343 3-3V7c0-1.657-1.343-3-3-3zm1 13c0 .552-.448 1-1 1H5c-.552 0-1-.448-1-1V7c0-.552.448-1 1-1h14c.552 0 1 .448 1 1v10zM5.5 14h13v2h-13v-2zm0-4h13v2h-13v-2zm0-4h13v2h-13V6z"></path></g></svg>
               </button>
@@ -161,15 +142,18 @@
 
     <!-- Timeline des tweets -->
     <div class="divide-y divide-[#2f3336]">
-      @if(tweets.length === 0)
+      @if(timeline.length === 0)
         <div class="p-8 text-center bg-black">
           <h2 class="text-3xl font-extrabold mb-2">Bienvenue sur X !</h2>
           <p class="text-[15px] text-x-gray mb-6">C'est le meilleur endroit pour voir ce qui se passe dans le monde. Trouvez des personnes ou des sujets à suivre maintenant.</p>
           <a href="/explore" class="bg-x-blue hover:bg-x-blue-hover text-white font-bold py-3 px-8 rounded-full transition-colors text-[15px]">C'est parti</a>
         </div>
       @else
-        @each(tweet in tweets)
-          @include('components/tweets/tweet_card')
+        @each(item in timeline)
+          @include('components/tweets/tweet_card', { 
+            tweet: item.tweet, 
+            retweetedBy: item.retweetedBy 
+          })
         @end
       @end
     </div>
