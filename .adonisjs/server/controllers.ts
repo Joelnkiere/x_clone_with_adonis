@@ -4,6 +4,14 @@
  */
 
 export const controllers = {
+  Blocks: () => import('#controllers/blocks_controller'),
+  Follows: () => import('#controllers/follows_controller'),
+  Grok: () => import('#controllers/grok_controller'),
+  Likes: () => import('#controllers/likes_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Profile: () => import('#controllers/profile_controller'),
   Session: () => import('#controllers/session_controller'),
+  Tweets: () => import('#controllers/tweets_controller'),
+  Comments: () => import('#controllers/comments_controller'),
+  Retweets: () => import('#controllers/retweets_controller'),
 }

@@ -16,6 +16,10 @@ export type ScannedRoutes = {
     'tweets.store': { paramsTuple?: []; params?: {} }
     'tweets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tweets.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'comments.store': { paramsTuple?: []; params?: {} }
+    'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tweets.retweet': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tweets.unretweet': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'compose.tweet': { paramsTuple?: []; params?: {} }
     'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -31,7 +35,6 @@ export type ScannedRoutes = {
     'grok.page': { paramsTuple?: []; params?: {} }
     'grok.analyze': { paramsTuple?: []; params?: {} }
     'grok.generate': { paramsTuple?: []; params?: {} }
-    'grok.hashtags': { paramsTuple?: []; params?: {} }
     'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   GET: {
@@ -69,19 +72,22 @@ export type ScannedRoutes = {
     'login.store': { paramsTuple?: []; params?: {} }
     'logout': { paramsTuple?: []; params?: {} }
     'tweets.store': { paramsTuple?: []; params?: {} }
+    'comments.store': { paramsTuple?: []; params?: {} }
+    'tweets.retweet': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'follows.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'blocks.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.update': { paramsTuple?: []; params?: {} }
     'profile.updatePassword': { paramsTuple?: []; params?: {} }
     'grok.generate': { paramsTuple?: []; params?: {} }
-    'grok.hashtags': { paramsTuple?: []; params?: {} }
   }
   PUT: {
     'tweets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
     'tweets.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'comments.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'tweets.unretweet': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'likes.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'follows.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'blocks.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
