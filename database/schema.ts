@@ -22,15 +22,27 @@ export class BlockSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class CommentSchema extends BaseModel {
+  static $columns = ['id', 'userId', 'tweetId', 'content', 'mediaUrl', 'createdAt', 'updatedAt'] as const
+  $columns = CommentSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number | null
+  @column()
+  declare tweetId: number | null
+  @column()
+  declare content: string
+  @column()
+  declare mediaUrl: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class FollowSchema extends BaseModel {
-  static $columns = [
-    'id',
-    'followerId',
-    'followingId',
-    'isAccepted',
-    'createdAt',
-    'updatedAt',
-  ] as const
+  static $columns = ['id', 'followerId', 'followingId', 'isAccepted', 'createdAt', 'updatedAt'] as const
   $columns = FollowSchema.$columns
   @column({ isPrimary: true })
   declare id: number
@@ -40,36 +52,6 @@ export class FollowSchema extends BaseModel {
   declare followingId: number | null
   @column()
   declare isAccepted: boolean | null
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-}
-
-export class HashtagTweetSchema extends BaseModel {
-  static $columns = ['id', 'hashtagId', 'tweetId', 'createdAt', 'updatedAt'] as const
-  $columns = HashtagTweetSchema.$columns
-  @column({ isPrimary: true })
-  declare id: number
-  @column()
-  declare hashtagId: number | null
-  @column()
-  declare tweetId: number | null
-  @column.dateTime({ autoCreate: true })
-  declare createdAt: DateTime
-  @column.dateTime({ autoCreate: true, autoUpdate: true })
-  declare updatedAt: DateTime | null
-}
-
-export class HashtagSchema extends BaseModel {
-  static $columns = ['id', 'name', 'tweetCount', 'createdAt', 'updatedAt'] as const
-  $columns = HashtagSchema.$columns
-  @column({ isPrimary: true })
-  declare id: number
-  @column()
-  declare name: string
-  @column()
-  declare tweetCount: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -91,20 +73,23 @@ export class LikeSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class RetweetSchema extends BaseModel {
+  static $columns = ['id', 'userId', 'tweetId', 'createdAt', 'updatedAt'] as const
+  $columns = RetweetSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare userId: number | null
+  @column()
+  declare tweetId: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class TweetSchema extends BaseModel {
-  static $columns = [
-    'id',
-    'userId',
-    'content',
-    'mediaUrl',
-    'parentId',
-    'originalId',
-    'replyCount',
-    'retweetCount',
-    'likeCount',
-    'createdAt',
-    'updatedAt',
-  ] as const
+  static $columns = ['id', 'userId', 'content', 'mediaUrl', 'replyCount', 'retweetCount', 'likeCount', 'createdAt', 'updatedAt'] as const
   $columns = TweetSchema.$columns
   @column({ isPrimary: true })
   declare id: number
@@ -114,10 +99,6 @@ export class TweetSchema extends BaseModel {
   declare content: string | null
   @column()
   declare mediaUrl: string | null
-  @column()
-  declare parentId: number | null
-  @column()
-  declare originalId: number | null
   @column()
   declare replyCount: number | null
   @column()
@@ -131,19 +112,7 @@ export class TweetSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = [
-    'id',
-    'fullName',
-    'username',
-    'email',
-    'password',
-    'avatarUrl',
-    'coverUrl',
-    'bio',
-    'isPrivate',
-    'createdAt',
-    'updatedAt',
-  ] as const
+  static $columns = ['id', 'fullName', 'username', 'email', 'password', 'avatarUrl', 'coverUrl', 'bio', 'isPrivate', 'createdAt', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column({ isPrimary: true })
   declare id: number
