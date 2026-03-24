@@ -1,15 +1,34 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Tweet from '#models/tweet'
-import Retweet from '#models/retweet'
 import User from '#models/user'
+import Hashtag from '#models/hashtag'
 import { randomUUID } from 'node:crypto'
 import app from '@adonisjs/core/services/app'
+
+import RetweetsController from '#controllers/retweets_controller'
 
 export default class TweetsController {
   /**
    * Afficher la timeline (Tweets + Retweets)
    */
   async index({ view, auth }: HttpContext) {
+    if (!auth.user) {
+      // Préparer la liste des jours (1 à 31)
+      const jours = []
+      for (let i = 1; i <= 31; i++) {
+        jours.push(i)
+      }
+
+      // Préparer la liste des années (100 dernières années)
+      const annees = []
+      const anneeActuelle = new Date().getFullYear()
+      for (let a = anneeActuelle; a >= anneeActuelle - 99; a--) {
+        annees.push(a)
+      }
+
+      return view.render('pages/auth/landing', { jours, annees })
+    }
+
     // Récupérer les 20 derniers tweets
     const tweetsList = await Tweet.query()
       .preload('user')
@@ -18,16 +37,10 @@ export default class TweetsController {
       .orderBy('createdAt', 'desc')
       .limit(20)
 
-    // Récupérer les 20 derniers retweets
-    const retweetsList = await Retweet.query()
-      .preload('user')
-      .preload('tweet', (query) => {
-        query.preload('user').preload('likes').preload('retweets')
-      })
-      .orderBy('createdAt', 'desc')
-      .limit(20)
+    // Récupérer les 20 derniers retweets via le contrôleur
+    const retweetsList = await RetweetsController.getLatest(20)
 
-    // Fusionner et trier par date de création (du plus récent au plus ancien)
+    // Fusionner et trier par date de création
     const timeline = [
       ...tweetsList.map((t) => ({ type: 'tweet', tweet: t, createdAt: t.createdAt })),
       ...retweetsList.map((r) => ({
@@ -37,19 +50,16 @@ export default class TweetsController {
         createdAt: r.createdAt,
       })),
     ]
-      .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
+      .sort((a, b: any) => b.createdAt.toMillis() - a.createdAt.toMillis())
       .slice(0, 20)
 
     // Récupérer les suggestions
-    let suggestions: User[] = []
-    if (auth.user) {
-      const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
-      const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
-      suggestions = await User.query()
-        .whereNotIn('id', excludeIds)
-        .limit(3)
-        .orderByRaw('RANDOM()')
-    }
+    const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
+    const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
+    const suggestions = await User.query()
+      .whereNotIn('id', excludeIds)
+      .limit(3)
+      .orderByRaw('RANDOM()')
 
     return view.render('pages/home', { timeline, suggestions })
   }
@@ -74,11 +84,32 @@ export default class TweetsController {
       mediaUrl = `/uploads/${fileName}`
     }
 
-    await Tweet.create({
+    const tweet = await Tweet.create({
       userId: auth.user!.id,
       content,
       mediaUrl,
     })
+
+    // Extraire les hashtags du contenu
+    const hashtagRegex = /#[\w\u00C0-\u017F]+/g
+    const foundHashtags = (content?.match(hashtagRegex) || []) as string[]
+
+    if (foundHashtags.length > 0) {
+      // Supprimer le dédoublage et normaliser (minuscules)
+      const uniqueHashtags = [...new Set(foundHashtags.map((tag: string) => tag.slice(1).toLowerCase()))]
+
+      for (const cleanName of uniqueHashtags) {
+        // Trouver ou créer le hashtag
+        const hashtag = await Hashtag.firstOrCreate({ name: cleanName })
+        
+        // Attacher au tweet
+        await tweet.related('hashtags').attach([hashtag.id])
+        
+        // Incrémenter le compteur
+        hashtag.tweetCount = (hashtag.tweetCount || 0) + 1
+        await hashtag.save()
+      }
+    }
 
     return response.redirect().back()
   }

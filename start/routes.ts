@@ -21,6 +21,9 @@ const LikesController = () => import('#controllers/likes_controller')
 const FollowsController = () => import('#controllers/follows_controller')
 const GrokController = () => import('#controllers/grok_controller')
 const BlocksController = () => import('#controllers/blocks_controller')
+const HashtagsController = () => import('#controllers/hashtags_controller')
+
+const ForgotPasswordController = () => import('#controllers/forgot_password_controller')
 
 /*
 |--------------------------------------------------------------------------
@@ -37,8 +40,19 @@ router
     // Page de connexion
     router.get('/login', [SessionController, 'create']).as('login')
     router.post('/login', [SessionController, 'store']).as('login.store')
+
+    // Mot de passe oublié
+    router.get('/forgot-password', [ForgotPasswordController, 'create']).as('forgot_password.create')
+    router.post('/forgot-password', [ForgotPasswordController, 'store']).as('forgot_password.store')
+    router.get('/reset-password/:token', [ForgotPasswordController, 'showReset']).as('forgot_password.show')
+    router.post('/reset-password', [ForgotPasswordController, 'reset']).as('forgot_password.reset')
   })
   .use(middleware.guest())
+
+// -----------------------------------------------
+// Page d'accueil (Timeline si connecté, Landing si visiteur)
+// -----------------------------------------------
+router.get('/', [TweetsController, 'index']).as('home')
 
 /*
 |--------------------------------------------------------------------------
@@ -48,10 +62,6 @@ router
 */
 router
   .group(() => {
-    // -----------------------------------------------
-    // Timeline principale (home)
-    // -----------------------------------------------
-    router.get('/', [TweetsController, 'index']).as('home')
 
     // -----------------------------------------------
     // Explore — stub, redirects to home for now
@@ -116,6 +126,10 @@ router
     router.get('/grok', [GrokController, 'index']).as('grok.page')
     router.get('/grok/analyze', [GrokController, 'analyze']).as('grok.analyze')
     router.post('/grok/generate', [GrokController, 'generate']).as('grok.generate')
+    router.post('/grok/hashtags', [GrokController, 'hashtags']).as('grok.hashtags')
+    
+    // Consultation par hashtag
+    router.get('/hashtags/:name', [HashtagsController, 'show']).as('hashtags.show')
   })
   .use(middleware.auth())
 

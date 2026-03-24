@@ -4,9 +4,7 @@ import User from '#models/user'
 import Tweet from '#models/tweet'
 
 export default class GrokController {
-  /**
-   * Generate a tweet
-   */
+
   async generate({ request, response }: HttpContext) {
     const prompt = request.input('prompt', '')
     if (!prompt) {
@@ -17,9 +15,6 @@ export default class GrokController {
     return response.json({ content: tweet })
   }
 
-  /**
-   * Show Grok page
-   */
   async index({ view, auth }: HttpContext) {
     let suggestions: User[] = []
     if (auth.user) {
@@ -34,10 +29,6 @@ export default class GrokController {
     return view.render('pages/grok', { suggestions })
   }
 
-
-  /**
-   * Analyze tweets
-   */
   async analyze({ auth, response }: HttpContext) {
     const tweets = await Tweet.query()
       .where('userId', auth.user!.id)
@@ -55,5 +46,16 @@ export default class GrokController {
 
     const analysis = await GrokService.analyzeTweets(tweetContents)
     return response.json({ analysis })
+  }
+
+
+  async hashtags({ request, response }: HttpContext) {
+    const content = request.input('content', '')
+    if (!content) {
+      return response.badRequest({ error: 'Content is required' })
+    }
+
+    const hashtags = await GrokService.suggestHashtags(content)
+    return response.json({ hashtags })
   }
 }

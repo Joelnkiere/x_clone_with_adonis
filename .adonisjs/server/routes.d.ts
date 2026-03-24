@@ -8,6 +8,10 @@ export type ScannedRoutes = {
     'signup.store': { paramsTuple?: []; params?: {} }
     'login': { paramsTuple?: []; params?: {} }
     'login.store': { paramsTuple?: []; params?: {} }
+    'forgot_password.create': { paramsTuple?: []; params?: {} }
+    'forgot_password.store': { paramsTuple?: []; params?: {} }
+    'forgot_password.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
+    'forgot_password.reset': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'logout': { paramsTuple?: []; params?: {} }
@@ -35,11 +39,15 @@ export type ScannedRoutes = {
     'grok.page': { paramsTuple?: []; params?: {} }
     'grok.analyze': { paramsTuple?: []; params?: {} }
     'grok.generate': { paramsTuple?: []; params?: {} }
+    'grok.hashtags': { paramsTuple?: []; params?: {} }
+    'hashtags.show': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   GET: {
     'signup': { paramsTuple?: []; params?: {} }
     'login': { paramsTuple?: []; params?: {} }
+    'forgot_password.create': { paramsTuple?: []; params?: {} }
+    'forgot_password.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'tweets.index': { paramsTuple?: []; params?: {} }
@@ -50,11 +58,14 @@ export type ScannedRoutes = {
     'profile.settings': { paramsTuple?: []; params?: {} }
     'grok.page': { paramsTuple?: []; params?: {} }
     'grok.analyze': { paramsTuple?: []; params?: {} }
+    'hashtags.show': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   HEAD: {
     'signup': { paramsTuple?: []; params?: {} }
     'login': { paramsTuple?: []; params?: {} }
+    'forgot_password.create': { paramsTuple?: []; params?: {} }
+    'forgot_password.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'tweets.index': { paramsTuple?: []; params?: {} }
@@ -65,11 +76,14 @@ export type ScannedRoutes = {
     'profile.settings': { paramsTuple?: []; params?: {} }
     'grok.page': { paramsTuple?: []; params?: {} }
     'grok.analyze': { paramsTuple?: []; params?: {} }
+    'hashtags.show': { paramsTuple: [ParamValue]; params: {'name': ParamValue} }
     'profile.show': { paramsTuple: [ParamValue]; params: {'username': ParamValue} }
   }
   POST: {
     'signup.store': { paramsTuple?: []; params?: {} }
     'login.store': { paramsTuple?: []; params?: {} }
+    'forgot_password.store': { paramsTuple?: []; params?: {} }
+    'forgot_password.reset': { paramsTuple?: []; params?: {} }
     'logout': { paramsTuple?: []; params?: {} }
     'tweets.store': { paramsTuple?: []; params?: {} }
     'comments.store': { paramsTuple?: []; params?: {} }
@@ -80,6 +94,7 @@ export type ScannedRoutes = {
     'profile.update': { paramsTuple?: []; params?: {} }
     'profile.updatePassword': { paramsTuple?: []; params?: {} }
     'grok.generate': { paramsTuple?: []; params?: {} }
+    'grok.hashtags': { paramsTuple?: []; params?: {} }
   }
   PUT: {
     'tweets.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

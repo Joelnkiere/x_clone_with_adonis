@@ -1,9 +1,10 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column, belongsTo, hasMany } from '@adonisjs/lucid/orm'
-import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import { BaseModel, column, belongsTo, hasMany, manyToMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany, ManyToMany } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
 import Comment from '#models/comment'
 import Retweet from '#models/retweet'
+import Hashtag from '#models/hashtag'
 import Like from '#models/like'
 
 export default class Tweet extends BaseModel {
@@ -45,4 +46,9 @@ export default class Tweet extends BaseModel {
 
   @hasMany(() => Like)
   declare likes: HasMany<typeof Like>
+
+  @manyToMany(() => Hashtag, {
+    pivotTable: 'hashtag_tweet',
+  })
+  declare hashtags: ManyToMany<typeof Hashtag>
 }

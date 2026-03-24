@@ -1,0 +1,32 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import Hashtag from '#models/hashtag'
+import User from '#models/user'
+
+export default class HashtagsController {
+  // Afficher les tweets pour un hashtag spécifique
+
+  async show({ params, view, auth }: HttpContext) {
+    const hashtag = await Hashtag.query()
+      .where('name', params.name.toLowerCase())
+      .preload('tweets', (query) => {
+        query.preload('user').preload('likes').preload('retweets').orderBy('createdAt', 'desc')
+      })
+      .firstOrFail()
+
+    let suggestions: User[] = []
+    if (auth.user) {
+      const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
+      const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
+      suggestions = await User.query()
+        .whereNotIn('id', excludeIds)
+        .limit(3)
+        .orderByRaw('RANDOM()')
+    }
+
+    return view.render('pages/hashtags/show', {
+      hashtag,
+      timeline: hashtag.tweets.map(t => ({ type: 'tweet', tweet: t, createdAt: t.createdAt })),
+      suggestions
+    })
+  }
+}

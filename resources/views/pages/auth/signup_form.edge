@@ -1,0 +1,139 @@
+<div class="flex flex-col gap-5 w-full" x-data="{ etape: 1 }">
+  <form action="{{ route('signup.store') }}" method="POST" class="flex flex-col gap-5">
+    {{ csrfField() }}
+
+    {{-- =============================== --}}
+    {{-- ÉTAPE 1 : informations de base --}}
+    {{-- =============================== --}}
+    <div x-show="etape === 1" class="flex flex-col gap-5">
+      <h2 class="text-2xl font-extrabold">Créer votre compte</h2>
+
+      {{-- Champ Nom complet --}}
+      <div class="relative w-full">
+        <input
+          type="text"
+          name="fullName"
+          id="fullName"
+          class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
+          placeholder=" "
+          required
+          maxlength="50"
+          value="{{ old('fullName', '') }}"
+        >
+        <label
+          for="fullName"
+          class="absolute left-3 top-3 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[12px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[12px] peer-[:not(:placeholder-shown)]:top-1"
+        >
+          Nom complet
+        </label>
+      </div>
+
+      {{-- Champ Email --}}
+      <div class="relative w-full">
+        <input
+          type="email"
+          name="email"
+          id="email"
+          class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
+          placeholder=" "
+          required
+          value="{{ old('email', '') }}"
+        >
+        <label
+          for="email"
+          class="absolute left-3 top-3 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[12px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[12px] peer-[:not(:placeholder-shown)]:top-1"
+        >
+          Adresse e-mail
+        </label>
+      </div>
+
+      {{-- Date de naissance --}}
+      <div class="flex flex-col gap-2">
+        <h3 class="font-bold text-[15px]">Date de naissance</h3>
+        <p class="text-[12px] text-[#71767b]">
+          Cette information ne sera pas affichée publiquement.
+        </p>
+
+        {{-- Sélecteurs Mois / Jour / Année --}}
+        <div class="flex gap-3">
+
+          {{-- Mois --}}
+          <div class="flex-[2] relative">
+            <select name="dob_month" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
+              <option value=""></option>
+              @each((mois, index) in ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'])
+                <option value="{{ index + 1 }}">{{ mois }}</option>
+              @end
+            </select>
+            <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Mois</label>
+          </div>
+
+          {{-- Jour (liste envoyée par le contrôleur) --}}
+          <div class="flex-1 relative">
+            <select name="dob_day" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
+              <option value=""></option>
+              @each(jour in jours)
+                <option value="{{ jour }}">{{ jour }}</option>
+              @end
+            </select>
+            <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Jour</label>
+          </div>
+
+          {{-- Année (liste envoyée par le contrôleur) --}}
+          <div class="flex-1 relative">
+            <select name="dob_year" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
+              <option value=""></option>
+              @each(annee in annees)
+                <option value="{{ annee }}">{{ annee }}</option>
+              @end
+            </select>
+            <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Année</label>
+          </div>
+
+        </div>
+      </div>
+
+      {{-- Bouton pour passer à l'étape 2 --}}
+      <button type="button" @click="etape = 2" class="mt-4 bg-[#eff3f4] hover:bg-[#d7dbdc] text-black font-bold h-[44px] rounded-full w-full transition-colors">
+        Suivant
+      </button>
+    </div>
+
+    {{-- ========================== --}}
+    {{-- ÉTAPE 2 : mot de passe    --}}
+    {{-- ========================== --}}
+    <div x-show="etape === 2" class="flex flex-col gap-5" style="display:none">
+      <h2 class="text-2xl font-extrabold">Choisir votre mot de passe</h2>
+
+      {{-- Champ mot de passe --}}
+      <div class="relative w-full">
+        <input
+          type="password"
+          name="password"
+          id="password"
+          class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
+          placeholder=" "
+          required
+          minlength="8"
+        >
+        <label
+          for="password"
+          class="absolute left-3 top-3 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[12px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[12px] peer-[:not(:placeholder-shown)]:top-1"
+        >
+          Mot de passe (8 caractères min.)
+        </label>
+      </div>
+
+      {{-- Bouton de soumission final --}}
+      <button type="submit" class="mt-4 bg-x-blue hover:bg-x-blue-hover text-white font-bold h-[44px] rounded-full w-full transition-colors">
+        Créer mon compte
+      </button>
+
+      {{-- Revenir à l'étape 1 --}}
+      <button type="button" @click="etape = 1" class="text-[#71767b] hover:underline text-[14px]">
+        ← Retour
+      </button>
+    </div>
+
+  </form>
+</div>

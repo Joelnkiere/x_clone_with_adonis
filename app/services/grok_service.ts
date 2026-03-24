@@ -1,7 +1,15 @@
 import env from '#start/env'
 
+interface GrokResponse {
+  choices?: Array<{
+    message?: {
+      content?: string
+    }
+  }>
+}
+
 export default class GrokService {
-  private static apiKey = process.env.GROK_API_KEY || 'dummy_key'
+  private static apiKey = env.get('GROK_API_KEY') || 'dummy_key'
   private static apiUrl = 'https://api.x.ai/v1/chat/completions'
 
   /**
@@ -28,13 +36,13 @@ export default class GrokService {
             },
             { role: 'user', content: prompt },
           ],
-          model: 'grok-beta',
+          model: 'grok-4-1-fast',
           stream: false,
           temperature: 0.7,
         }),
       })
 
-      const data = await response.json()
+      const data = (await response.json()) as GrokResponse
       return data.choices?.[0]?.message?.content || 'Failed to generate tweet'
     } catch (error) {
       console.error('Grok Error:', error)
@@ -73,11 +81,50 @@ export default class GrokService {
         }),
       })
 
-      const data = await response.json()
+      const data = (await response.json()) as GrokResponse
       return data.choices?.[0]?.message?.content || 'Analysis failed'
     } catch (error) {
       console.error('Grok Error:', error)
       return 'Error analyzing tweets'
+    }
+  }
+
+  /**
+   * Suggests relevant hashtags for a tweet
+   */
+  public static async suggestHashtags(content: string): Promise<string[]> {
+    if (this.apiKey === 'dummy_key') {
+      return ['#Simulation', '#AI', '#AdonisJS']
+    }
+
+    try {
+      const response = await fetch(this.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are Grok. Suggest 3-5 relevant and trending hashtags for the following tweet content. Return ONLY the hashtags, separated by spaces. Do not provide any other text.',
+            },
+            { role: 'user', content },
+          ],
+          model: 'grok-4-1-fast',
+          stream: false,
+          temperature: 0.5,
+        }),
+      })
+
+      const data = (await response.json()) as GrokResponse
+      const result = data.choices?.[0]?.message?.content || ''
+      return result.split(' ').filter((tag) => tag.startsWith('#'))
+    } catch (error) {
+      console.error('Grok Error:', error)
+      return []
     }
   }
 }

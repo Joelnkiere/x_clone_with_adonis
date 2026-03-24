@@ -53,4 +53,17 @@ export default class RetweetsController {
 
     return response.redirect().back()
   }
+
+  /**
+   * Récupère les 20 derniers retweets (pour fusion dans TweetsController)
+   */
+  public static async getLatest(limit: number = 20) {
+    return await Retweet.query()
+      .preload('user')
+      .preload('tweet', (query) => {
+        query.preload('user').preload('likes').preload('retweets')
+      })
+      .orderBy('createdAt', 'desc')
+      .limit(limit)
+  }
 }

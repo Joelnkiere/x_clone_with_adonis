@@ -6,28 +6,154 @@
   <title>{{ title || 'X Clone' }}</title>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-black text-white min-h-screen flex">
-  <div class="flex-1 flex flex-col lg:flex-row min-h-screen">
+<body class="bg-black text-white min-h-screen flex font-sans overflow-x-hidden" x-data="authPage()" @keydown.escape.window="showLogin = false; showSignup = false">
+  <div class="flex-1 flex flex-col lg:flex-row h-screen pb-16">
     
-    <!-- Left Logo section (Hidden on mobile/tablet) -->
+    <!-- Left Logo section -->
     <div class="hidden lg:flex flex-1 items-center justify-center p-8 bg-black">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[50%] max-w-[380px] fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[250px] h-[250px] fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
     </div>
 
-    <!-- Right Form Section -->
-    <div class="flex-1 flex flex-col items-center justify-center p-8 lg:p-4">
-      <div class="w-full max-w-[450px] min-w-0 md:min-w-[300px]">
+    <!-- Right Content Section -->
+    <div class="flex-1 flex flex-col items-center lg:items-start justify-center px-8 py-4 lg:px-12 overflow-y-auto">
+      <div class="w-full max-w-[380px]">
         
-        <!-- Mobile Logo -->
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-12 h-12 fill-white mb-12 lg:hidden"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+        <!-- Logo Mobile -->
+        <div class="lg:hidden mb-4">
+          <svg viewBox="0 0 24 24" class="w-10 h-10 fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+        </div>
+
+        <h1 class="text-[36px] md:text-[52px] font-black leading-tight mb-4 tracking-tighter">Ça se passe maintenant</h1>
+        <h2 class="text-[20px] md:text-[26px] font-black mb-5">Rejoignez-nous aujourd'hui.</h2>
         
-        <h1 class="text-[40px] md:text-[64px] font-black leading-tight mb-8 md:mb-12 tracking-tight overflow-hidden break-words">Ça se passe<br>maintenant</h1>
-        <h2 class="text-2xl md:text-3xl font-black mb-8">Rejoignez-nous aujourd'hui.</h2>
-        
-        {{{ await $slots.main() }}}
-        
+        <div class="flex flex-col gap-3 w-full max-w-[300px]">
+          <!-- Google Sign up mock -->
+          <button class="bg-white hover:bg-gray-200 text-black font-medium h-[40px] rounded-full flex items-center justify-center gap-2 transition-colors text-[14px]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            S'inscrire avec Google
+          </button>
+
+          <!-- Apple Sign up mock -->
+          <button class="bg-white hover:bg-gray-200 text-black font-bold h-[40px] rounded-full flex items-center justify-center gap-2 transition-colors text-[14px]">
+            <svg class="w-4 h-4 fill-black" viewBox="0 0 24 24"><path d="M12.152 6.896c-.694 0-1.315.351-1.315.351s-.33-.356-.677-.356c-.531 0-.965.419-.965.945 0 .584.444.912.444.912s-.088.232-.088.468c0 .878.683 1.487.683 1.487s.035.04.1.04c.16 0 .341-.21.341-.444 0-.17-.075-.337-.075-.337s.214-.263.214-.582c0-.528-.431-.937-.932-.937-.04 0-.083.003-.122.008.083-.497.52-.876 1.03-.876.136 0 .265.025.386.071-.13-.424-.516-.733-.974-.733zm3.765 1.706s.013.116.013.255c0 .762-.516 1.341-1.154 1.341-.252 0-.485-.116-.485-.116s-.194.135-.194.331c0 .2.083.332.083.332s-.68.685-1.55.685c-.917 0-1.636-.723-1.636-1.583 0-1.077 1.026-1.517 1.026-1.517s.119-.044.119-.115c0-.138-.17-.245-.443-.245-.338 0-.583.17-.583.17s-.205-.536-.78-.536c-.445 0-.796.341-.796.791 0 .285.228.536.516.536.01 0 .02 0 .03-.002-.132.329-.214.686-.214 1.059 0 1.545 1.155 2.502 2.651 2.502 1.362 0 2.274-.633 2.274-.633s.344.408.834.408c.504 0 .91-.408.91-.911 0-.113-.021-.22-.061-.318.57-.428 1.01-1.06 1.01-1.789 0-.256-.051-.497-.145-.717.387-.034.68-.358.68-.755 0-.44-.338-.79-.785-.79-.271 0-.509.135-.632.338-.119-.204-.32-.338-.564-.338-.184 0-.348.077-.464.2-.1-.082-.24-.132-.384-.132-.234 0-.435.127-.541.317-.116-.239-.364-.403-.653-.403a.754.754 0 00-.75.753c0 .167.054.32.146.442-.08.067-.13.167-.13.278 0 .208.169.377.377.377.126 0 .237-.061.306-.153.111.134.281.22.472.22.316 0 .578-.231.631-.532.02.13.109.227.221.227.13 0 .235-.11.235-.245 0-.012-.002-.025-.004-.036.035 0 .033.01.068.01.127 0 .23-.103.23-.23 0-.044-.012-.085-.034-.12.062-.058.113-.13.146-.21zm-1.879.626s-.19-.187-.19-.481c0-.285.195-.508.438-.508.204 0 .373.136.43.32-.206.012-.416.082-.572.18-.041.136-.106.333-.106.489z"/></svg>
+            S'inscrire avec Apple
+          </button>
+
+          <div class="flex items-center gap-2">
+            <div class="h-px bg-[#2f3336] flex-1"></div>
+            <span class="text-[14px] text-white">ou</span>
+            <div class="h-px bg-[#2f3336] flex-1"></div>
+          </div>
+
+          <button @click="showSignup = true" class="bg-x-blue hover:bg-x-blue-hover text-white font-bold h-[40px] rounded-full transition-colors text-[14px]">
+            Créer un compte
+          </button>
+
+          <div class="text-[11px] text-[#71767b] leading-tight">
+            En vous inscrivant, vous acceptez les <a href="#" class="text-x-blue hover:underline">Conditions d'utilisation</a> et la <a href="#" class="text-x-blue hover:underline">Politique de confidentialité</a>.
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-[#2f3336]">
+            <h3 class="font-bold text-[16px] mb-3">Déjà inscrit ?</h3>
+            <button @click="showLogin = true" class="border border-[#536471] hover:bg-x-blue/10 text-x-blue font-bold h-[40px] rounded-full w-full transition-colors text-[14px]">
+              Se connecter
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Modale Login -->
+  <div
+    x-show="showLogin"
+    class="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] px-4"
+    x-transition:enter="transition duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    style="display:none"
+    @click.self="showLogin = false"
+    @close-login.window="showLogin = false"
+    @open-signup.window="showSignup = true"
+  >
+    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden">
+      <div class="flex items-center h-[53px] px-4 flex-shrink-0">
+        <button @click="showLogin = false" class="p-2 hover:bg-[#181818] rounded-full">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
+        </button>
+        <div class="flex-1 flex justify-center -ml-9">
+          <svg viewBox="0 0 24 24" class="w-7 h-7 fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-6 py-4 sm:px-16">
+        @!include('pages/auth/login_form')
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Signup -->
+  <div
+    x-show="showSignup"
+    class="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] px-4"
+    x-transition:enter="transition duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    style="display:none"
+    @click.self="showSignup = false"
+    @close-signup.window="showSignup = false"
+    @open-login.window="showLogin = true"
+  >
+    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden">
+      <div class="flex items-center h-[53px] px-4 flex-shrink-0">
+        <button @click="showSignup = false" class="p-2 hover:bg-[#181818] rounded-full">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
+        </button>
+        <div class="flex-1 flex justify-center -ml-9">
+          <svg viewBox="0 0 24 24" class="w-7 h-7 fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto px-6 py-4 sm:px-16">
+        @!include('pages/auth/signup_form')
+      </div>
+    </div>
+  </div>
+
+  <footer class="fixed bottom-0 w-full py-4 px-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[13px] text-[#71767b] bg-black">
+    <a href="#" class="hover:underline">À propos</a>
+    <a href="#" class="hover:underline">Téléchargez l'application X</a>
+    <a href="#" class="hover:underline">Centre d'assistance</a>
+    <a href="#" class="hover:underline">Conditions d'utilisation</a>
+    <a href="#" class="hover:underline">Politique de confidentialité</a>
+    <a href="#" class="hover:underline">Politique relative aux cookies</a>
+    <a href="#" class="hover:underline">Accessibilité</a>
+    <a href="#" class="hover:underline">Informations sur les publicités</a>
+    <a href="#" class="hover:underline">Blog</a>
+    <a href="#" class="hover:underline">Carrières</a>
+    <a href="#" class="hover:underline">Ressources de la marque</a>
+    <a href="#" class="hover:underline">Publicité</a>
+    <a href="#" class="hover:underline">Marketing</a>
+    <a href="#" class="hover:underline">X pour les entreprises</a>
+    <a href="#" class="hover:underline">Développeurs</a>
+    <a href="#" class="hover:underline">Répertoire</a>
+    <a href="#" class="hover:underline">Paramètres</a>
+    <span>© 2026 X Corp.</span>
+  </footer>
+
+  <script>
+    function authPage() {
+      return {
+        showLogin: window.location.pathname === '{{ route('login') }}',
+        showSignup: window.location.pathname === '{{ route('signup') }}',
+        
+        init() {
+          // Listen for popstate to handle back button if needed
+          window.addEventListener('popstate', () => {
+            this.showLogin = window.location.pathname === '{{ route('login') }}'
+            this.showSignup = window.location.pathname === '{{ route('signup') }}'
+          })
+        }
+      }
+    }
+  </script>
 </body>
 </html>

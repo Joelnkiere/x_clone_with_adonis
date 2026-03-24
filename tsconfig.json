@@ -9,6 +9,14 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "strictPropertyInitialization": false,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "paths": {
+      "#*": [
+        "./*"
+      ],
+      "#helpers/*": [
+        "./app/helpers/*"
+      ]
+    }
   }
 }

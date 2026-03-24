@@ -1,35 +1,32 @@
 import User from '#models/user'
 import type { HttpContext } from '@adonisjs/core/http'
+import { getJours, getAnnees } from '#helpers/auth_helpers'
 
-/**
- * SessionController handles user authentication and session management.
- * It provides methods for displaying the login page, authenticating users,
- * and logging out.
- */
+
 export default class SessionController {
-  /**
-   * Display the login page
-   */
+
   async create({ view }: HttpContext) {
-    return view.render('pages/auth/login')
+    return view.render('pages/auth/login', {
+      jours: getJours(),
+      annees: getAnnees(),
+    })
   }
 
-  /**
-   * Authenticate user credentials and create a new session
-   */
+
   async store({ request, auth, response }: HttpContext) {
     const { email, password } = request.all()
+
+    // Vérifie l'email et le mot de passe (lance une erreur si incorrects)
     const user = await User.verifyCredentials(email, password)
 
+    // Connecte l'utilisateur et crée une session
     await auth.use('web').login(user)
-    response.redirect().toRoute('home')
+    return response.redirect().toRoute('home')
   }
 
-  /**
-   * Log out the current user and destroy their session
-   */
+
   async destroy({ auth, response }: HttpContext) {
     await auth.use('web').logout()
-    response.redirect().toRoute('login')
+    return response.redirect().toRoute('login')
   }
 }

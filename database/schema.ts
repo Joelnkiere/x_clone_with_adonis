@@ -58,6 +58,32 @@ export class FollowSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class HashtagTweetSchema extends BaseModel {
+  static $columns = ['id', 'tweetId', 'hashtagId'] as const
+  $columns = HashtagTweetSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare tweetId: number | null
+  @column()
+  declare hashtagId: number | null
+}
+
+export class HashtagSchema extends BaseModel {
+  static $columns = ['id', 'name', 'tweetCount', 'createdAt', 'updatedAt'] as const
+  $columns = HashtagSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare tweetCount: number | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class LikeSchema extends BaseModel {
   static $columns = ['id', 'userId', 'tweetId', 'createdAt', 'updatedAt'] as const
   $columns = LikeSchema.$columns
@@ -71,6 +97,21 @@ export class LikeSchema extends BaseModel {
   declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+}
+
+export class PasswordResetTokenSchema extends BaseModel {
+  static $columns = ['id', 'email', 'token', 'expiresAt', 'createdAt'] as const
+  $columns = PasswordResetTokenSchema.$columns
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare email: string
+  @column()
+  declare token: string
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime | null
 }
 
 export class RetweetSchema extends BaseModel {
