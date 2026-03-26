@@ -15,35 +15,51 @@ export default class SessionController {
   }
 
 
-  async store({ request, response, session }: HttpContext) {
-    const { email, password } = request.all()
+  async store({ request, response, session, auth }: HttpContext) {
+    const { email: rawIdentifier, password } = request.all()
+    const identifier = rawIdentifier.toLowerCase()
 
-    // Vérifie l'email et le mot de passe
-    const user = await User.verifyCredentials(email, password)
+    try {
+      // 1. Vérification des identifiants (Lucid gère la recherche sur email OU username via withAuthFinder)
+      const user = await User.verifyCredentials(identifier, password)
 
-    // 1. Vérifie si l'email est déjà vérifié
-    if (!user.isVerified) {
-      session.flash('error', 'Veuillez vérifier votre email avant de vous connecter.')
+      // 2. Détection du type de connexion (E-mail ou Pseudo)
+      const isEmail = identifier.includes('@')
+
+      if (isEmail) {
+        // --- LOGIQUE E-MAIL : Vérification obligatoire + 2FA ---
+        if (!user.isVerified) {
+          console.log(`[Login] Accès refusé pour ${identifier} : compte non vérifié.`)
+          session.flash('error', 'Veuillez vérifier votre adresse e-mail avant de vous connecter.')
+          return response.redirect().back()
+        }
+
+        // Génère et envoie le code 2FA
+        const twoFactorCode = Math.floor(100000 + Math.random() * 900000).toString()
+        user.twoFactorCode = twoFactorCode
+        user.twoFactorExpiresAt = DateTime.now().plus({ minutes: 10 })
+        await user.save()
+
+        await mail.send((message) => {
+          message
+            .to(user.email)
+            .subject('Votre code de vérification 2FA')
+            .htmlView('emails/two_factor_code', { code: twoFactorCode })
+        })
+
+        session.put('auth_user_id', user.id)
+        return response.redirect().toRoute('two_factor.index' as any)
+      } else {
+        // --- LOGIQUE PSEUDO : Connexion directe sans 2FA ---
+        console.log(`[Login] Connexion directe par pseudo réussie pour : ${identifier}`)
+        await auth.use('web').login(user)
+        return response.redirect().toRoute('home')
+      }
+    } catch (error) {
+      console.error(`[Login Error] Échec pour ${identifier} :`, error.message)
+      session.flash('error', 'E-mail, pseudo ou mot de passe incorrect.')
       return response.redirect().back()
     }
-
-    // 2. Génère un code 2FA (6 chiffres)
-    const twoFactorCode = Math.floor(100000 + Math.random() * 900000).toString()
-    user.twoFactorCode = twoFactorCode
-    user.twoFactorExpiresAt = DateTime.now().plus({ minutes: 10 })
-    await user.save()
-    // ICI : Envoi du code par email
-    await mail.send((message) => {
-      message
-        .to(user.email)
-        .subject('Votre code de vérification 2FA')
-        .htmlView('emails/two_factor_code', { code: twoFactorCode })
-    })
-
-    // Stocke l'ID de l'utilisateur temporairement en session pour l'étape suivante
-    session.put('auth_user_id', user.id)
-
-    return response.redirect().toRoute('two_factor.index' as any)
   }
 
 

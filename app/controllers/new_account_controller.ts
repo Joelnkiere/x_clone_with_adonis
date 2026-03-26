@@ -32,11 +32,15 @@ export default class NewAccountController {
     // Valide les données (email, mot de passe, username, etc.)
     const payload = await request.validateUsing(signupValidator)
 
+    // Normalisation en minuscules
+    const username = payload.username.toLowerCase()
+    const email = payload.email.toLowerCase()
+
     // Génère un jeton de vérification
     const verificationToken = randomBytes(32).toString('hex')
 
     // Enregistre l'utilisateur en base de données
-    await User.create({ ...payload, verificationToken, isVerified: false })
+    await User.create({ ...payload, username, email, verificationToken, isVerified: false })
 
     // ICI : Envoi de l'email avec le lien de vérification
     await mail.send((message) => {
