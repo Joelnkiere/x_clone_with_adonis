@@ -1,0 +1,45 @@
+@component('components/layouts/auth', { title: 'Vérification en deux étapes / X' })
+  @slot('main')
+    <div class="flex flex-col gap-6 w-full">
+      <form action="{{ route('two_factor.verify') }}" method="POST" class="flex flex-col gap-6">
+        {{ csrfField() }}
+        <h2 class="text-3xl font-extrabold mb-2">Vérification en deux étapes</h2>
+        <p class="text-x-gray text-[15px] mb-6">
+          Entrez le code de vérification que nous venons de vous envoyer par e-mail.
+        </p>
+
+        @if(flashMessages.has('error'))
+          <div class="bg-red-500/10 text-red-500 p-3 rounded text-sm">
+            {{ flashMessages.get('error') }}
+          </div>
+        @endif
+
+        <div class="relative w-full group">
+          <input 
+            type="text" 
+            name="code" 
+            id="code" 
+            class="peer w-full bg-black border border-[#333639] rounded text-white px-2 pt-6 pb-2 text-[17px] focus:border-x-blue focus:ring-1 focus:ring-x-blue outline-none transition-colors" 
+            placeholder=" "
+            required
+            autofocus
+          >
+          <label 
+            for="code" 
+            class="absolute left-2 top-4 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[13px] peer-focus:top-1 peer-focus:-translate-y-0 peer-[:not(:placeholder-shown)]:text-[13px] peer-[:not(:placeholder-shown)]:top-1 peer-[:not(:placeholder-shown)]:-translate-y-0"
+          >
+            Code de vérification
+          </label>
+        </div>
+
+        <button type="submit" class="bg-white hover:bg-gray-200 text-black font-bold h-[52px] rounded-full w-full transition-colors text-[17px] mt-6">
+          Suivant
+        </button>
+
+        <div class="mt-8 text-x-gray text-[15px]">
+          Vous n'avez pas reçu l'e-mail ? <button type="button" class="text-x-blue hover:underline">Renvoyer le code</button>
+        </div>
+      </form>
+    </div>
+  @end
+@end

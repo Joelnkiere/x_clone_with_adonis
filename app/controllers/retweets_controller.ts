@@ -57,8 +57,12 @@ export default class RetweetsController {
   /**
    * Récupère les 20 derniers retweets (pour fusion dans TweetsController)
    */
-  public static async getLatest(limit: number = 20) {
+  public static async getLatest(limit: number = 20, excludeIds: number[] = []) {
     return await Retweet.query()
+      .whereNotIn('userId', excludeIds)
+      .whereHas('tweet', (query) => {
+        query.whereNotIn('userId', excludeIds)
+      })
       .preload('user')
       .preload('tweet', (query) => {
         query.preload('user').preload('likes').preload('retweets')

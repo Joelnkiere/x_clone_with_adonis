@@ -4,6 +4,7 @@ import User from '#models/user'
 import Hashtag from '#models/hashtag'
 import { randomUUID } from 'node:crypto'
 import app from '@adonisjs/core/services/app'
+import Block from '#models/block'
 
 import RetweetsController from '#controllers/retweets_controller'
 
@@ -29,8 +30,25 @@ export default class TweetsController {
       return view.render('pages/auth/landing', { jours, annees })
     }
 
-    // Récupérer les 20 derniers tweets
+    // Récupérer les IDs à exclure (soi-même + personnes déjà suivies + personnes bloquées)
+    const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
+    const blockingIds = await auth.user.related('blocking').query().select('blocked_id')
+    const blockedByIds = await Block.query().where('blockedId', auth.user.id).select('blocker_id')
+
+    const excludeIdsForTimeline = [
+      ...blockingIds.map((b) => b.blockedId),
+      ...blockedByIds.map((b) => b.blockerId)
+    ]
+
+    const excludeIdsForSuggestions = [
+      auth.user.id,
+      ...alreadyFollowingIds.map((f) => f.followingId),
+      ...excludeIdsForTimeline
+    ]
+
+    // Récupérer les 20 derniers tweets (en excluant les bloqués)
     const tweetsList = await Tweet.query()
+      .whereNotIn('userId', excludeIdsForTimeline)
       .preload('user')
       .preload('likes')
       .preload('retweets')
@@ -38,7 +56,7 @@ export default class TweetsController {
       .limit(20)
 
     // Récupérer les 20 derniers retweets via le contrôleur
-    const retweetsList = await RetweetsController.getLatest(20)
+    const retweetsList = await RetweetsController.getLatest(20, excludeIdsForTimeline)
 
     // Fusionner et trier par date de création
     const timeline = [
@@ -53,11 +71,9 @@ export default class TweetsController {
       .sort((a, b: any) => b.createdAt.toMillis() - a.createdAt.toMillis())
       .slice(0, 20)
 
-    // Récupérer les suggestions
-    const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
-    const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
+    // Récupérer les suggestions (en excluant soi-même, les suivis et les bloqués)
     const suggestions = await User.query()
-      .whereNotIn('id', excludeIds)
+      .whereNotIn('id', excludeIdsForSuggestions)
       .limit(3)
       .orderByRaw('RANDOM()')
 
@@ -130,9 +146,18 @@ export default class TweetsController {
     let suggestions: User[] = []
     if (auth.user) {
       const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
-      const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
+      const blockingIds = await auth.user.related('blocking').query().select('blocked_id')
+      const blockedByIds = await Block.query().where('blockedId', auth.user.id).select('blocker_id')
+
+      const excludeIdsForSuggestions = [
+        auth.user.id,
+        ...alreadyFollowingIds.map((f) => f.followingId),
+        ...blockingIds.map((b) => b.blockedId),
+        ...blockedByIds.map((b) => b.blockerId)
+      ]
+
       suggestions = await User.query()
-        .whereNotIn('id', excludeIds)
+        .whereNotIn('id', excludeIdsForSuggestions)
         .limit(3)
         .orderByRaw('RANDOM()')
     }

@@ -24,6 +24,8 @@ const BlocksController = () => import('#controllers/blocks_controller')
 const HashtagsController = () => import('#controllers/hashtags_controller')
 
 const ForgotPasswordController = () => import('#controllers/forgot_password_controller')
+const VerifyEmailController = () => import('#controllers/verify_email_controller')
+const TwoFactorController = () => import('#controllers/two_factor_controller')
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +48,13 @@ router
     router.post('/forgot-password', [ForgotPasswordController, 'store']).as('forgot_password.store')
     router.get('/reset-password/:token', [ForgotPasswordController, 'showReset']).as('forgot_password.show')
     router.post('/reset-password', [ForgotPasswordController, 'reset']).as('forgot_password.reset')
+
+    // Vérification d'email
+    router.get('/verify-email', [VerifyEmailController, 'verify']).as('verify_email')
+
+    // Double facteur (2FA)
+    router.get('/two-factor', [TwoFactorController, 'index']).as('two_factor.index')
+    router.post('/two-factor', [TwoFactorController, 'verify']).as('two_factor.verify')
   })
   .use(middleware.guest())
 

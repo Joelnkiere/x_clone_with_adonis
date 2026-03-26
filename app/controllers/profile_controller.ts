@@ -1,5 +1,6 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import User from '#models/user'
+import Block from '#models/block'
 import vine from '@vinejs/vine'
 import hash from '@adonisjs/core/services/hash'
 
@@ -24,6 +25,32 @@ export default class ProfileController {
       return response.notFound({ error: `@${username} does not exist` })
     }
 
+    // Vérifier si un blocage existe (dans les deux sens)
+    let isBlocked = false
+    let hasBlocked = false
+
+    if (auth.user) {
+      // Est-ce que JE l'ai bloqué ?
+      const blockByMe = await Block.query()
+        .where('blockerId', auth.user.id)
+        .where('blockedId', user.id)
+        .first()
+      
+      // Est-ce qu'IL m'a bloqué ?
+      const blockedByHim = await Block.query()
+        .where('blockerId', user.id)
+        .where('blockedId', auth.user.id)
+        .first()
+
+      isBlocked = !!blockedByHim
+      hasBlocked = !!blockByMe
+    }
+
+    if (isBlocked || hasBlocked) {
+      // On peut soit rediriger, soit afficher une vue spécifique "Bloqué"
+      // Pour faire simple, on va passer un flag à la vue
+    }
+
     // Determine if the current authenticated user follows this profile
     let isFollowing = false
     if (auth.user) {
@@ -35,24 +62,32 @@ export default class ProfileController {
       isFollowing = !!follow
     }
 
-    // Fetch follow suggestions (Who to follow)
-    // - Not the current user
-    // - Not already followed
+    // Fetch follow suggestions
     let suggestions: User[] = []
     if (auth.user) {
       const alreadyFollowingIds = await auth.user.related('following').query().select('following_id')
-      const excludeIds = [auth.user.id, ...alreadyFollowingIds.map((f) => f.followingId)]
+      const blockingIds = await auth.user.related('blocking').query().select('blocked_id')
+      const blockedByIds = await Block.query().where('blockedId', auth.user.id).select('blocker_id')
+
+      const excludeIds = [
+        auth.user.id, 
+        ...alreadyFollowingIds.map((f) => f.followingId),
+        ...blockingIds.map((b) => b.blockedId),
+        ...blockedByIds.map((b) => b.blockerId)
+      ]
 
       suggestions = await User.query()
         .whereNotIn('id', excludeIds)
         .limit(3)
-        .orderByRaw('RANDOM()') // PostgreSQL/SQLite random
+        .orderByRaw('RANDOM()')
     }
 
     return view.render('pages/profile', { 
       profileUser: user, 
       isFollowing,
-      suggestions 
+      suggestions,
+      isBlocked,
+      hasBlocked
     })
   }
 
