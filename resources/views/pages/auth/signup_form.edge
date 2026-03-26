@@ -28,6 +28,26 @@
         </label>
       </div>
 
+    {{-- Champ Nom d'utilisateur --}}
+    <div class="relative w-full">
+      <input
+        type="text"
+        name="username"
+        id="username"
+        class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
+        placeholder=" "
+        required
+        maxlength="30"
+        value="{{ old('username', '') }}"
+      >
+      <label
+        for="username"
+        class="absolute left-3 top-3 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[12px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[12px] peer-[:not(:placeholder-shown)]:top-1"
+      >
+        Nom d'utilisateur (@pseudo)
+      </label>
+    </div>
+
       {{-- Champ Email --}}
       <div class="relative w-full">
         <input

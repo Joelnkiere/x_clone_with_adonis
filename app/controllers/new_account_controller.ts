@@ -29,19 +29,14 @@ export default class NewAccountController {
    * 4. Redirige vers la page de connexion
    */
   async store({ request, response, session }: HttpContext) {
-    // Valide les données (email, mot de passe, etc.)
+    // Valide les données (email, mot de passe, username, etc.)
     const payload = await request.validateUsing(signupValidator)
-
-    // Crée un pseudo unique à partir de la partie locale de l'email
-    // Exemple : "joel@gmail.com" → "joel4832"
-    const base = payload.email.split('@')[0]
-    const username = `${base}${Math.floor(Math.random() * 10000)}`
 
     // Génère un jeton de vérification
     const verificationToken = randomBytes(32).toString('hex')
 
     // Enregistre l'utilisateur en base de données
-    await User.create({ ...payload, username, verificationToken, isVerified: false })
+    await User.create({ ...payload, verificationToken, isVerified: false })
 
     // ICI : Envoi de l'email avec le lien de vérification
     await mail.send((message) => {
