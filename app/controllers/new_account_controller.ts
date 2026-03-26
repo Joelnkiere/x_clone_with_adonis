@@ -55,6 +55,6 @@ export default class NewAccountController {
 
     // Message de succès affiché sur la page de connexion
     session.flash('success', 'Votre compte a été créé ! Un email de vérification vous a été envoyé.')
-    return response.redirect().toRoute('login')
+    return response.redirect().toRoute('home')
   }
 }
