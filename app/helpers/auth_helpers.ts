@@ -14,10 +14,7 @@ export function getJours(): number[] {
   return jours
 }
 
-/**
- * Retourne la liste des 100 dernières années (ordre décroissant)
- * Exemple : 2026, 2025, 2024, ..., 1926
- */
+
 export function getAnnees(): number[] {
   const annees = []
   const anneeActuelle = new Date().getFullYear()
