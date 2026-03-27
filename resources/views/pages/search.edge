@@ -1,0 +1,93 @@
+@component('components/layouts/main', { title: q ? `Résultats pour "${q}" / X` : 'Recherche / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] px-4 py-3 flex items-center gap-6">
+      <a href="javascript:history.back()" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+      </a>
+      <h2 class="text-xl font-bold truncate">Recherche</h2>
+    </div>
+
+    <!-- Moteur de recherche interne à la page -->
+    <div class="p-4 border-b border-[#2f3336]">
+      <form action="{{ route('search.index') }}" method="GET" class="bg-[#202327] border border-transparent focus-within:bg-black focus-within:border-x-blue rounded-full flex items-center h-12 px-4 transition-colors">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-[#71767b] min-w-[32px]"><g><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.824 5.262l4.781 4.781-1.414 1.414-4.781-4.781c-1.447 1.142-3.276 1.824-5.262 1.824-4.694 0-8.5-3.806-8.5-8.5z"></path></g></svg>
+        <input type="text" name="q" placeholder="Chercher sur X" value="{{ q }}" class="bg-transparent border-none outline-none text-white w-full h-full placeholder:text-[#71767b] ml-2 text-[15px]">
+      </form>
+    </div>
+
+    @if(q)
+      <!-- Résultats Personnes -->
+      @if(users && users.length > 0)
+        <div class="border-b border-[#2f3336]">
+          <h3 class="font-extrabold text-xl px-4 py-3 text-white">Personnes</h3>
+          <div class="flex flex-col">
+            @each(user in users)
+              <div class="hover:bg-white/5 px-4 py-3 cursor-pointer transition-colors flex justify-between items-center" onclick="window.location.href='/{{ user.username }}'">
+                <div class="flex gap-3 overflow-hidden">
+                  <div class="w-12 h-12 rounded-full border-2 border-black bg-gray-600 shrink-0 overflow-hidden">
+                    <img src="https://ui-avatars.com/api/?name={{ user.fullName }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+                  </div>
+                  <div class="flex flex-col min-w-0">
+                    <span class="font-bold text-white text-[15px] truncate hover:underline">{{ user.fullName }}</span>
+                    <span class="text-x-gray text-[15px] truncate">{{ '@' + user.username }}</span>
+                    @if(user.bio)
+                      <span class="text-white text-[15px] mt-1 line-clamp-2 leading-tight break-words">{{ user.bio }}</span>
+                    @end
+                  </div>
+                </div>
+                
+                @if(auth.user && user.id !== auth.user.id)
+                  <form action="{{ route(user.isFollowing ? 'follows.destroy' : 'follows.store', { id: user.id }) }}{{ user.isFollowing ? '?_method=DELETE' : '' }}" method="POST" @click.stop>
+                    {{ csrfField() }}
+                    @if(user.isFollowing)
+                      <button type="submit" class="font-bold py-1.5 px-4 rounded-full border border-[#536471] hover:text-x-red hover:bg-x-red/10 hover:border-x-red/50 transition-colors w-[124px] group">
+                        <span class="group-hover:hidden">Abonné</span>
+                        <span class="hidden group-hover:block">Se désabonner</span>
+                      </button>
+                    @else
+                      <button type="submit" class="font-bold py-1.5 px-4 rounded-full bg-white text-black hover:bg-gray-200 transition-colors">
+                        S'abonner
+                      </button>
+                    @end
+                  </form>
+                @end
+              </div>
+            @end
+          </div>
+        </div>
+      @end
+
+      <!-- Résultats Tweets -->
+      <div class="divide-y divide-[#2f3336]">
+        @if(tweetsList && tweetsList.length > 0)
+          @each(item in tweetsList)
+            @set('tweet', item.tweet)
+            @include('components/tweets/tweet_card')
+          @end
+        @elseif(!users || users.length === 0)
+          <div class="p-8 text-center flex flex-col items-center">
+            <h2 class="text-[31px] font-extrabold leading-tight mb-2">Aucun résultat pour "{{ q }}"</h2>
+            <p class="text-[15px] text-x-gray">Essayez de chercher autre chose.</p>
+          </div>
+        @end
+      </div>
+    @else
+      <div class="p-8 text-center flex flex-col items-center">
+        <h2 class="text-[31px] font-extrabold leading-tight mb-2">Rechercher sur X</h2>
+        <p class="text-[15px] text-x-gray">Entrez des mots clés ou des noms d'utilisateurs pour trouver des résultats pertinents.</p>
+      </div>
+    @end
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

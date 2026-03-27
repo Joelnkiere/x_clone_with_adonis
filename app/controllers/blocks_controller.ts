@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Block from '#models/block'
 import User from '#models/user'
+import Follow from '#models/follow'
 
 export default class BlocksController {
   /**
@@ -16,6 +17,16 @@ export default class BlocksController {
         blockerId: auth.user!.id,
         blockedId: userToBlock.id,
       })
+
+      // Supprimer les abonnements mutuels
+      await Follow.query()
+        .where((query) => {
+          query.where('followerId', auth.user!.id).where('followingId', userToBlock.id)
+        })
+        .orWhere((query) => {
+          query.where('followerId', userToBlock.id).where('followingId', auth.user!.id)
+        })
+        .delete()
     }
 
     return response.redirect().back()

@@ -16,4 +16,7 @@ export const controllers = {
   Session: () => import('#controllers/session_controller'),
   Tweets: () => import('#controllers/tweets_controller'),
   Blocks: () => import('#controllers/blocks_controller'),
+  Search: () => import('#controllers/search_controller'),
+  TwoFactor: () => import('#controllers/two_factor_controller'),
+  VerifyEmail: () => import('#controllers/verify_email_controller'),
 }

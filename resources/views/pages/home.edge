@@ -28,9 +28,9 @@
           </div>
         </div>
         <div class="flex flex-1 justify-center relative cursor-pointer hover:bg-white/5 transition-colors h-full text-x-gray">
-          <div class="font-medium flex items-center h-full">
+          <a href="{{ route('follows.following', { username: auth.user?.username }) }}" class="font-medium flex items-center h-full hover:underline">
             Abonnements
-          </div>
+          </a>
         </div>
       </div>
     </div>

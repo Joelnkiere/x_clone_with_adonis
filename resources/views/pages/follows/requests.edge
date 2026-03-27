@@ -1,0 +1,72 @@
+@component('components/layouts/main', { title: 'Demandes d\'abonnement / X' })
+  @slot('sidebar')
+    @include('components/shared/sidebar')
+  @end
+
+  @slot('userProfile')
+    @include('components/shared/user_profile_btn')
+  @end
+
+  @slot('main')
+    <!-- Header -->
+    <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-[#2f3336] px-4 flex items-center gap-6 h-[53px]">
+      <a href="javascript:history.back()" class="w-9 h-9 flex items-center justify-center hover:bg-[#181818] rounded-full transition-colors flex-shrink-0">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="w-5 h-5 fill-white"><g><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"></path></g></svg>
+      </a>
+      <h2 class="text-xl font-bold truncate">Demandes d'abonnement</h2>
+    </div>
+
+    <!-- Liste des demandes -->
+    <div class="divide-y divide-[#2f3336]">
+      @if(followRequests && followRequests.length > 0)
+        @each(request in followRequests)
+          <div class="px-4 py-3 flex gap-3 hover:bg-white/5 transition-colors cursor-pointer" onclick="window.location.href='/{{ request.follower.username }}'">
+            <!-- Avatar -->
+            <div class="w-12 h-12 rounded-full border-2 border-black bg-gray-600 shrink-0 overflow-hidden">
+               <img src="https://ui-avatars.com/api/?name={{ request.follower.fullName }}&background=1d9bf0&color=fff&bold=true" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Infos & Actions -->
+            <div class="flex-1 w-full min-w-0">
+               <div class="flex justify-between items-start gap-2">
+                 <div class="flex flex-col min-w-0">
+                    <span class="font-bold text-white text-[15px] truncate hover:underline">{{ request.follower.fullName }}</span>
+                    <span class="text-x-gray text-[15px] truncate">{{ '@' + request.follower.username }}</span>
+                 </div>
+                 
+                 <!-- Actions (Accept/Reject) -->
+                 <div class="flex items-center gap-2 shrink-0">
+                    <form action="{{ route('follows.reject', { id: request.id }) }}" method="POST" @click.stop>
+                        {{ csrfField() }}
+                        <button type="submit" class="bg-transparent border border-[#536471] text-white hover:bg-x-red/10 hover:border-x-red hover:text-x-red font-bold h-8 px-4 rounded-full text-[14px] transition-colors">
+                            Refuser
+                        </button>
+                    </form>
+                    <form action="{{ route('follows.accept', { id: request.id }) }}" method="POST" @click.stop>
+                        {{ csrfField() }}
+                        <button type="submit" class="bg-white text-black font-bold h-8 px-4 rounded-full text-[14px] hover:bg-gray-200 transition-colors">
+                            Accepter
+                        </button>
+                    </form>
+                 </div>
+               </div>
+               
+               @if(request.follower.bio)
+                 <div class="mt-1 text-[15px] line-clamp-3 text-[#e7e9ea]">{{ request.follower.bio }}</div>
+               @end
+            </div>
+          </div>
+        @end
+      @else
+        <div class="p-8 text-center flex flex-col items-center">
+            <h2 class="text-[31px] font-extrabold leading-tight mb-2">Vous n'avez pas de demandes d'abonnement en attente</h2>
+            <p class="text-[15px] text-x-gray">Lorsque vous en recevrez, elles s'afficheront ici.</p>
+        </div>
+      @end
+    </div>
+  @end
+
+  @slot('rightbar')
+    @include('components/shared/rightbar')
+  @end
+@end

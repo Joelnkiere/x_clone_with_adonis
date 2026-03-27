@@ -22,8 +22,11 @@ const FollowsController = () => import('#controllers/follows_controller')
 const GrokController = () => import('#controllers/grok_controller')
 const BlocksController = () => import('#controllers/blocks_controller')
 const HashtagsController = () => import('#controllers/hashtags_controller')
+const SearchController = () => import('#controllers/search_controller')
 
 const ForgotPasswordController = () => import('#controllers/forgot_password_controller')
+const VerifyEmailController = () => import('#controllers/verify_email_controller')
+const TwoFactorController = () => import('#controllers/two_factor_controller')
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +49,13 @@ router
     router.post('/forgot-password', [ForgotPasswordController, 'store']).as('forgot_password.store')
     router.get('/reset-password/:token', [ForgotPasswordController, 'showReset']).as('forgot_password.show')
     router.post('/reset-password', [ForgotPasswordController, 'reset']).as('forgot_password.reset')
+
+    // Vérification d'email
+    router.get('/verify-email', [VerifyEmailController, 'verify']).as('verify_email')
+
+    // Double facteur (2FA)
+    router.get('/two-factor', [TwoFactorController, 'index']).as('two_factor.index')
+    router.post('/two-factor', [TwoFactorController, 'verify']).as('two_factor.verify')
   })
   .use(middleware.guest())
 
@@ -100,8 +110,11 @@ router
     router.delete('/tweets/:id/like', [LikesController, 'destroy']).as('likes.destroy')
 
     // -----------------------------------------------
-    // Follows — Suivre / Ne plus suivre / Listes
+    // Follows — Suivre / Ne plus suivre / Listes / Demandes
     // -----------------------------------------------
+    router.get('/notifications/requests', [FollowsController, 'requests']).as('follows.requests')
+    router.post('/follows/:id/accept', [FollowsController, 'accept']).as('follows.accept')
+    router.post('/follows/:id/reject', [FollowsController, 'reject']).as('follows.reject')
     router.get('/:username/followers', [FollowsController, 'followers']).as('follows.followers')
     router.get('/:username/following', [FollowsController, 'following']).as('follows.following')
     router.post('/users/:id/follow', [FollowsController, 'store']).as('follows.store')
@@ -119,6 +132,7 @@ router
     router.post('/settings/profile', [ProfileController, 'update']).as('profile.update')
     router.get('/settings', [ProfileController, 'settings']).as('profile.settings')
     router.post('/settings/password', [ProfileController, 'updatePassword']).as('profile.updatePassword')
+    router.post('/settings/privacy', [ProfileController, 'updatePrivacy']).as('profile.updatePrivacy')
 
     // -----------------------------------------------
     // Grok IA — Génération de tweets, hashtags, analyse
@@ -130,6 +144,9 @@ router
     
     // Consultation par hashtag
     router.get('/hashtags/:name', [HashtagsController, 'show']).as('hashtags.show')
+
+    // Recherche Globale
+    router.get('/search', [SearchController, 'index']).as('search.index')
   })
   .use(middleware.auth())
 
