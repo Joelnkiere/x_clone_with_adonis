@@ -3,9 +3,9 @@ import User from '#models/user'
 
 export default class VerifyEmailController {
   /**
-   * Vérifie l'email de l'utilisateur à partir du jeton reçu dans l'email
+   * Connecte l'utilisateur à partir du jeton reçu dans l'email (Magic Link)
    */
-  async verify({ request, response, session }: HttpContext) {
+  async verify({ request, response, session, auth }: HttpContext) {
     const token = request.input('token')
 
     if (!token) {
@@ -21,12 +21,15 @@ export default class VerifyEmailController {
       return response.redirect().toRoute('login')
     }
 
-    // Marque le compte comme vérifié
+    // Marque le compte comme vérifié et vide le jeton
     user.isVerified = true
-    user.verificationToken = null // On vide le jeton pour ne plus pouvoir le réutiliser
+    user.verificationToken = null
     await user.save()
 
-    session.flash('success', 'Votre email a été vérifié ! Vous pouvez maintenant vous connecter.')
-    return response.redirect().toRoute('login')
+    // Connexion automatique via le Magic Link
+    await auth.use('web').login(user)
+
+    session.flash('success', 'Vous êtes connecté avec succès !')
+    return response.redirect().toRoute('home')
   }
 }

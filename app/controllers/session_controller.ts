@@ -1,8 +1,9 @@
-import { DateTime } from 'luxon'
 import User from '#models/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { getJours, getAnnees } from '#helpers/auth_helpers'
 import mail from '@adonisjs/mail/services/main'
+import { randomBytes } from 'node:crypto'
+import env from '#start/env'
 
 
 export default class SessionController {
@@ -17,47 +18,51 @@ export default class SessionController {
 
   async store({ request, response, session, auth }: HttpContext) {
     const { email: rawIdentifier, password } = request.all()
-    const identifier = rawIdentifier.toLowerCase()
+    const identifier = rawIdentifier ? rawIdentifier.toLowerCase() : ''
 
     try {
-      // 1. Vérification des identifiants (Lucid gère la recherche sur email OU username via withAuthFinder)
-      const user = await User.verifyCredentials(identifier, password)
-
-      // 2. Détection du type de connexion (E-mail ou Pseudo)
+      // Détection du type de connexion (E-mail ou Pseudo)
       const isEmail = identifier.includes('@')
 
       if (isEmail) {
-        // --- LOGIQUE E-MAIL : Vérification obligatoire + 2FA ---
-        if (!user.isVerified) {
-          console.log(`[Login] Accès refusé pour ${identifier} : compte non vérifié.`)
-          session.flash('error', 'Veuillez vérifier votre adresse e-mail avant de vous connecter.')
+        // --- LOGIQUE E-MAIL : Connexion par code OTP (sans mot de passe) ---
+        const user = await User.findBy('email', identifier)
+        if (!user) {
+          session.flash('error', 'Aucun compte trouvé avec cet e-mail.')
           return response.redirect().back()
         }
 
-        // Génère et envoie le code 2FA
-        const twoFactorCode = Math.floor(100000 + Math.random() * 900000).toString()
-        user.twoFactorCode = twoFactorCode
-        user.twoFactorExpiresAt = DateTime.now().plus({ minutes: 10 })
+        // Génère et envoie le lien magique
+        const token = randomBytes(32).toString('hex')
+        user.verificationToken = token
         await user.save()
 
-        await mail.send((message) => {
-          message
-            .to(user.email)
-            .subject('Votre code de vérification 2FA')
-            .htmlView('emails/two_factor_code', { code: twoFactorCode })
-        })
+        try {
+          await mail.send((message) => {
+            message
+              .to(user.email)
+              .subject('Votre lien de connexion sécurisé')
+              .htmlView('emails/verify_email', { 
+                url: `${env.get('APP_URL')}/verify-email?token=${token}`
+              })
+          })
+        } catch (error) {
+          console.error('Erreur lors de l\'envoi du lien magique:', error.message)
+          console.log(`[DEV] Lien magique pour ${user.email} (email non envoyé) : ${env.get('APP_URL')}/verify-email?token=${token}`)
+        }
 
-        session.put('auth_user_id', user.id)
-        return response.redirect().toRoute('two_factor.index' as any)
+        session.flash('success', 'Un lien de connexion a été envoyé à votre e-mail.')
+        return response.redirect().back()
       } else {
-        // --- LOGIQUE PSEUDO : Connexion directe sans 2FA ---
+        // --- LOGIQUE PSEUDO : Connexion directe avec mot de passe (sans OTP) ---
+        const user = await User.verifyCredentials(identifier, password)
         console.log(`[Login] Connexion directe par pseudo réussie pour : ${identifier}`)
         await auth.use('web').login(user)
         return response.redirect().toRoute('home')
       }
     } catch (error) {
       console.error(`[Login Error] Échec pour ${identifier} :`, error.message)
-      session.flash('error', 'E-mail, pseudo ou mot de passe incorrect.')
+      session.flash('error', 'Identifiant ou mot de passe incorrect.')
       return response.redirect().back()
     }
   }
