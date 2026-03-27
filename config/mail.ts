@@ -10,8 +10,8 @@ const mailConfig = defineConfig({
       secure: false, // true for 465, false for other ports
       auth: {
         type: 'login',
-        user: env.get('SMTP_USERNAME'),
-        pass: env.get('SMTP_PASSWORD'),
+        user: env.get('SMTP_USERNAME') || '',
+        pass: env.get('SMTP_PASSWORD') || '',
       },
     }),
   },
