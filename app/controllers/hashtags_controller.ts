@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Hashtag from '#models/hashtag'
 import User from '#models/user'
+import { getTrendingHashtags } from '#helpers/trending_helpers'
 
 export default class HashtagsController {
   // Afficher les tweets pour un hashtag spécifique
@@ -23,10 +24,13 @@ export default class HashtagsController {
         .orderByRaw('RANDOM()')
     }
 
+    const trendingHashtags = await getTrendingHashtags()
+
     return view.render('pages/hashtags/show', {
       hashtag,
       timeline: hashtag.tweets.map(t => ({ type: 'tweet', tweet: t, createdAt: t.createdAt })),
-      suggestions
+      suggestions,
+      trendingHashtags
     })
   }
 }
