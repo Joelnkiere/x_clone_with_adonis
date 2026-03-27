@@ -33,6 +33,12 @@ export default class User extends compose(
   declare isVerified: boolean
 
   @column()
+  declare isPrivate: boolean
+
+  @column()
+  declare isDeactivated: boolean
+
+  @column()
   declare verificationToken: string | null
 
   @column()

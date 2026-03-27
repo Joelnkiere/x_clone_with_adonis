@@ -153,7 +153,7 @@ export class TweetSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['id', 'fullName', 'username', 'email', 'password', 'avatarUrl', 'coverUrl', 'bio', 'isPrivate', 'createdAt', 'updatedAt'] as const
+  static $columns = ['id', 'fullName', 'username', 'email', 'password', 'avatarUrl', 'coverUrl', 'bio', 'isPrivate', 'createdAt', 'updatedAt', 'isVerified', 'verificationToken', 'twoFactorCode', 'twoFactorExpiresAt'] as const
   $columns = UserSchema.$columns
   @column({ isPrimary: true })
   declare id: number
@@ -177,4 +177,12 @@ export class UserSchema extends BaseModel {
   declare createdAt: DateTime
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+  @column()
+  declare isVerified: boolean | null
+  @column()
+  declare verificationToken: string | null
+  @column()
+  declare twoFactorCode: string | null
+  @column.dateTime()
+  declare twoFactorExpiresAt: DateTime | null
 }
