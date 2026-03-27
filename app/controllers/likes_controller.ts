@@ -3,9 +3,7 @@ import Like from '#models/like'
 import Tweet from '#models/tweet'
 
 export default class LikesController {
-  /**
-   * Like a tweet
-   */
+  // like un tweet
   async store({ params, response, auth }: HttpContext) {
     const tweet = await Tweet.findOrFail(params.id)
 
@@ -14,9 +12,9 @@ export default class LikesController {
       tweetId: tweet.id,
     })
 
-    // If simulating counts directly (could use hooks or DB triggers instead)
+    // si on simule les comptes directement (pourrait utiliser des hooks ou des déclencheurs de base de données à la place)
     if (like.$isLocal === false) {
-      // It means we actually created it
+      // cela signifie que nous l'avons réellement créé
       tweet.likeCount += 1
       await tweet.save()
     }
@@ -24,9 +22,7 @@ export default class LikesController {
     return response.redirect().back()
   }
 
-  /**
-   * Unlike a tweet
-   */
+  // unlike un tweet
   async destroy({ params, response, auth }: HttpContext) {
     const tweet = await Tweet.findOrFail(params.id)
 

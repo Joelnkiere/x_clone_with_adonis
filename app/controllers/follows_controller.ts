@@ -4,9 +4,7 @@ import User from '#models/user'
 import { getTrendingHashtags } from '#helpers/trending_helpers'
 
 export default class FollowsController {
-  /**
-   * S'abonner à un utilisateur
-   */
+  // s'abonner à un utilisateur 
   async store({ params, response, auth }: HttpContext) {
     const cibleId = params.id
     const utilisateurACible = await User.findOrFail(cibleId) // Trouve l'utilisateur ou renvoie une 404
@@ -27,9 +25,7 @@ export default class FollowsController {
     return response.redirect().back()
   }
 
-  /**
-   * Se désabonner d'un utilisateur
-   */
+  // se desabonner d'un utilisateur
   async destroy({ params, response, auth }: HttpContext) {
     const cibleId = params.id
 
@@ -47,16 +43,14 @@ export default class FollowsController {
     return response.redirect().back()
   }
 
-  /**
-   * Afficher la liste des personnes qui suivent cet utilisateur (Les abonnés)
-   */
+  // afficher la liste des personnes qui suivent cet utilisateur (Les abonnés)
   async followers({ params, view }: HttpContext) {
     // Étape 1: Trouver l'utilisateur et charger ('preload') tous ses abonnés confirmés
     const user = await User.query()
       .where('username', params.username)
       .preload('followers', (query) => {
-         // Seules les demandes acceptées comptent comme des vrais abonnés
-         query.where('is_accepted', true).preload('follower')
+        // Seules les demandes acceptées comptent comme des vrais abonnés
+        query.where('is_accepted', true).preload('follower')
       })
       .firstOrFail()
 
@@ -64,39 +58,35 @@ export default class FollowsController {
     const trendingHashtags = await getTrendingHashtags()
 
     // Étape 3: Rendre la vue en lui passant la liste "propre" d'utilisateurs
-    return view.render('pages/follows/list', { 
-      user, 
+    return view.render('pages/follows/list', {
+      user,
       users: user.followers.map(f => f.follower), // On extrait les vrais utilisateurs de la table Follow
       type: 'Abonnés',
       trendingHashtags
     })
   }
 
-  /**
-   * Afficher la liste des personnes que cet utilisateur suit (Les abonnements)
-   */
+  // afficher la liste des personnes que cet utilisateur suit (Les abonnements)
   async following({ params, view }: HttpContext) {
     // Même concept, mais on charge les relations "following" (les gens qu'il suit)
     const user = await User.query()
       .where('username', params.username)
       .preload('following', (query) => {
-         query.where('is_accepted', true).preload('following') // Charger le profil de la personne suivie
+        query.where('is_accepted', true).preload('following') // Charger le profil de la personne suivie
       })
       .firstOrFail()
 
     const trendingHashtags = await getTrendingHashtags()
 
-    return view.render('pages/follows/list', { 
-      user, 
+    return view.render('pages/follows/list', {
+      user,
       users: user.following.map(f => f.following),
       type: 'Abonnements',
       trendingHashtags
     })
   }
 
-  /**
-   * Afficher les demandes d'abonnement en attente pour les comptes privés
-   */
+  // afficher les demandes d'abonnement en attente pour les comptes privés
   async requests({ view, auth }: HttpContext) {
     // 1. Récupérer les personnes qui veulent nous suivre ('isAccepted: false')
     const demandes = await Follow.query()
@@ -108,7 +98,7 @@ export default class FollowsController {
     // 2. Suggestions de comptes (la barre de droite a besoin de contenu)
     const relationsAbonnements = await auth.user!.related('following').query().select('following_id')
     const idsPersonnesSuivies = relationsAbonnements.map((f) => f.followingId)
-    
+
     // On met notre propre ID + ceux de nos amis dans un seul tableau
     const idsAIgnorer = [auth.user!.id, ...idsPersonnesSuivies]
 
@@ -127,9 +117,7 @@ export default class FollowsController {
     })
   }
 
-  /**
-   * Accepter une demande d'abonnement
-   */
+  // accepter une demande d'abonnement
   async accept({ params, response, auth }: HttpContext) {
     // On cherche d'abord la relation precise (le bouton "Accepter" envoie l'ID dans params)
     const relationAbonnement = await Follow.query()
@@ -142,13 +130,11 @@ export default class FollowsController {
       relationAbonnement.isAccepted = true
       await relationAbonnement.save()
     }
-    
+
     return response.redirect().back()
   }
 
-  /**
-   * Refuser une demande d'abonnement
-   */
+  // refuser une demande d'abonnement
   async reject({ params, response, auth }: HttpContext) {
     const relationAbonnement = await Follow.query()
       .where('id', params.id)
@@ -159,7 +145,7 @@ export default class FollowsController {
       // Pour refuser, on efface simplement la ligne dans la base de données
       await relationAbonnement.delete()
     }
-    
+
     return response.redirect().back()
   }
 }

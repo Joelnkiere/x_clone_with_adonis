@@ -3,11 +3,10 @@ import { signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { getJours, getAnnees } from '#helpers/auth_helpers'
 
-/**
- * Gère la création de nouveaux comptes utilisateurs
- */
+// Gère la création de nouveaux comptes utilisateurs
 export default class NewAccountController {
 
+  // afficher le formulaire d'inscription
   async create({ view }: HttpContext) {
     return view.render('pages/auth/signup', {
       jours: getJours(),
@@ -16,6 +15,7 @@ export default class NewAccountController {
   }
 
 
+  // enregistrer la demande d'inscription
   async store({ request, response, session }: HttpContext) {
     // Valide les données (email, mot de passe, username, etc.)
     const payload = await request.validateUsing(signupValidator)

@@ -5,9 +5,7 @@ import { randomUUID } from 'node:crypto'
 import app from '@adonisjs/core/services/app'
 
 export default class CommentsController {
-  /**
-   * Enregistrer un nouveau commentaire
-   */
+  // enregistrer un nouveau commentaire
   async store({ request, response, auth }: HttpContext) {
     const tweetId = request.input('tweetId')
     const content = request.input('content')
@@ -43,9 +41,7 @@ export default class CommentsController {
     return response.redirect().back()
   }
 
-  /**
-   * Supprimer un commentaire
-   */
+  // supprimer un commentaire
   async destroy({ params, response, auth }: HttpContext) {
     const comment = await Comment.findOrFail(params.id)
 

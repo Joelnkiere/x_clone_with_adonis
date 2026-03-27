@@ -7,9 +7,7 @@ import hash from '@adonisjs/core/services/hash'
 import { getTrendingHashtags } from '#helpers/trending_helpers'
 
 export default class ProfileController {
-  /**
-   * Afficher le profil d'un utilisateur et ses tweets
-   */
+  // Afficher le profil d'un utilisateur et ses tweets
   async show({ params, view, auth, response }: HttpContext) {
     const username = params.username
 
@@ -48,7 +46,7 @@ export default class ProfileController {
         .where('blockerId', auth.user.id)
         .where('blockedId', user.id)
         .first()
-        
+
       if (blocked) {
         isBlocked = true
       } else {
@@ -70,10 +68,10 @@ export default class ProfileController {
     // 3. Charger les tweets de cet utilisateur (seulement lui)
     await user.load('tweets', (query) => {
       query.preload('user')
-           .preload('likes')
-           .preload('retweets') // on charge les likes et retweets pour afficher les compteurs
-           .preload('comments', (cQuery) => cQuery.preload('user').orderBy('createdAt', 'asc'))
-           .orderBy('createdAt', 'desc') // du plus recent au plus ancien
+        .preload('likes')
+        .preload('retweets') // on charge les likes et retweets pour afficher les compteurs
+        .preload('comments', (cQuery) => cQuery.preload('user').orderBy('createdAt', 'asc'))
+        .orderBy('createdAt', 'desc') // du plus recent au plus ancien
     })
 
     // Déterminer la visibilité
@@ -84,7 +82,7 @@ export default class ProfileController {
     if (auth.user) {
       const relationsAbonnements = await auth.user.related('following').query().select('following_id')
       const idsSuivies = relationsAbonnements.map((f) => f.followingId)
-      
+
       const idsAIgnorer = [auth.user.id, ...idsSuivies]
 
       suggestions = await User.query()
@@ -95,8 +93,8 @@ export default class ProfileController {
 
     const trendingHashtags = await getTrendingHashtags()
 
-    return view.render('pages/profile', { 
-      profileUser: user, 
+    return view.render('pages/profile', {
+      profileUser: user,
       isFollowing,
       isRequested,
       suggestions,
@@ -107,9 +105,7 @@ export default class ProfileController {
     })
   }
 
-  /**
-   * Update user profile
-   */
+  // modifier le profil
   async update({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
 
@@ -138,9 +134,7 @@ export default class ProfileController {
     }
   }
 
-  /**
-   * Show settings page
-   */
+  // afficher la page de paramètres
   async settings({ view, auth }: HttpContext) {
     let suggestions: User[] = []
     if (auth.user) {
@@ -157,12 +151,10 @@ export default class ProfileController {
     return view.render('pages/settings', { suggestions, trendingHashtags })
   }
 
-  /**
-   * Update user privacy and deactivation settings
-   */
+  // modifier les paramètres de confidentialité
   async updatePrivacy({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    
+
     // Transforme la case à cocher en vrai booléen
     if (request.input('isPrivate')) {
       user.isPrivate = true
@@ -182,9 +174,7 @@ export default class ProfileController {
     return response.redirect().back()
   }
 
-  /**
-   * Update user password
-   */
+  // modifier le mot de passe
   async updatePassword({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
 
@@ -196,14 +186,14 @@ export default class ProfileController {
     try {
       const payload = await vine.validate({ schema, data: request.all() })
 
-      // Verify current password
+      // verifier le mot de passe actuel
       const isSame = await hash.verify(user.password, payload.currentPassword)
       if (!isSame) {
         session.flash('errors.currentPassword', 'Le mot de passe actuel est incorrect.')
         return response.redirect().back()
       }
 
-      // Update password
+      // modifier le mot de passe
       user.password = payload.password
       await user.save()
 

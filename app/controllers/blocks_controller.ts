@@ -4,14 +4,12 @@ import User from '#models/user'
 import Follow from '#models/follow'
 
 export default class BlocksController {
-  /**
-   * Block a user
-   */
+  // bloquer un utilisateur
   async store({ params, response, auth }: HttpContext) {
     const blockedId = params.id
     const userToBlock = await User.findOrFail(blockedId)
 
-    // Prevent self block
+    // empecher le blocage de soi-même  
     if (auth.user!.id !== userToBlock.id) {
       await Block.firstOrCreate({
         blockerId: auth.user!.id,
@@ -32,9 +30,7 @@ export default class BlocksController {
     return response.redirect().back()
   }
 
-  /**
-   * Unblock a user
-   */
+  // debloquer un utilisateur
   async destroy({ params, response, auth }: HttpContext) {
     const blockedId = params.id
 

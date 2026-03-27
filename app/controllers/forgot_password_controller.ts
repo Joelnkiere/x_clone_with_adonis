@@ -6,11 +6,13 @@ import { DateTime } from 'luxon'
 
 export default class ForgotPasswordController {
 
+  // afficher le formulaire de demande de réinitialisation
   async create({ view }: HttpContext) {
     return view.render('pages/auth/forgot_password')
   }
 
 
+  // enregistrer la demande de réinitialisation
   async store({ request, response, session }: HttpContext) {
     const email = request.input('email')
     const user = await User.findBy('email', email)
@@ -38,6 +40,7 @@ export default class ForgotPasswordController {
   }
 
 
+  // afficher le formulaire de réinitialisation
   async showReset({ params, view, response, session }: HttpContext) {
     const token = await PasswordResetToken.findBy('token', params.token)
 
@@ -50,6 +53,7 @@ export default class ForgotPasswordController {
   }
 
 
+  // enregistrer la réinitialisation
   async reset({ request, response, session }: HttpContext) {
     const { token, password } = request.all()
     const resetToken = await PasswordResetToken.findBy('token', token)

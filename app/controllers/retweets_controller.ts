@@ -3,12 +3,10 @@ import Tweet from '#models/tweet'
 import Retweet from '#models/retweet'
 
 export default class RetweetsController {
-  /**
-   * Partager (Retweeter) un tweet
-   */
+  // Partager (Retweeter) un tweet
   async store({ params, response, auth }: HttpContext) {
     const tweetId = params.id
-    
+
     // Vérifier si déjà retweeté
     const existing = await Retweet.query()
       .where('userId', auth.user!.id)
@@ -33,9 +31,7 @@ export default class RetweetsController {
     return response.redirect().back()
   }
 
-  /**
-   * Annuler un retweet
-   */
+  // Annuler un retweet
   async destroy({ params, response, auth }: HttpContext) {
     const retweet = await Retweet.query()
       .where('userId', auth.user!.id)
@@ -56,7 +52,7 @@ export default class RetweetsController {
 
   public static async getLatest(limit: number = 20, includeIds: number[] = []) {
     const query = Retweet.query()
-    
+
     if (includeIds.length > 0) {
       query.whereIn('userId', includeIds)
     }
