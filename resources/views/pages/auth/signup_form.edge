@@ -88,24 +88,24 @@
             <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Mois</label>
           </div>
 
-          {{-- Jour (liste envoyée par le contrôleur) --}}
+          {{-- Jour (généré par Alpine.js) --}}
           <div class="flex-1 relative">
             <select name="dob_day" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
               <option value=""></option>
-              @each(jour in jours)
-                <option value="{{ jour }}">{{ jour }}</option>
-              @end
+              <template x-for="i in 31">
+                <option :value="i" x-text="i"></option>
+              </template>
             </select>
             <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Jour</label>
           </div>
 
-          {{-- Année (liste envoyée par le contrôleur) --}}
-          <div class="flex-1 relative">
+          {{-- Année (généré par Alpine.js) --}}
+          <div class="flex-1 relative" x-data="{ currentYear: new Date().getFullYear() }">
             <select name="dob_year" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
               <option value=""></option>
-              @each(annee in annees)
-                <option value="{{ annee }}">{{ annee }}</option>
-              @end
+              <template x-for="i in 100">
+                <option :value="currentYear - i + 1" x-text="currentYear - i + 1"></option>
+              </template>
             </select>
             <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Année</label>
           </div>

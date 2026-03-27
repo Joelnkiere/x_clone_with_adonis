@@ -1,4 +1,5 @@
-<div class="flex flex-col gap-5 w-full" x-data="{ loginStep: 1, identifier: '' }">
+<form id="loginForm" action="{{ route('login.store') }}" method="POST" class="flex flex-col gap-5 w-full" x-data="{ loginStep: 1, identifier: '' }">
+  {{ csrfField() }}
 
   {{-- Étape 1 : Identifiant --}}
   <div x-show="loginStep === 1" class="flex flex-col gap-5">
@@ -23,6 +24,7 @@
     <div class="relative w-full">
       <input
         type="text"
+        name="email"
         x-model="identifier"
         id="identifier-modal"
         class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
@@ -37,7 +39,7 @@
       </label>
     </div>
 
-    <button @click="loginStep = 2" :disabled="!identifier.trim()" class="bg-white hover:bg-gray-200 text-black font-bold h-[40px] rounded-full w-full transition-colors text-[15px] disabled:opacity-50">
+    <button type="button" @click="identifier.includes('@') ? $el.closest('form').submit() : loginStep = 2" :disabled="!identifier.trim()" class="bg-white hover:bg-gray-200 text-black font-bold h-[40px] rounded-full w-full transition-colors text-[15px] disabled:opacity-50">
       Suivant
     </button>
 
@@ -54,13 +56,11 @@
   <div x-show="loginStep === 2" class="flex flex-col gap-5" style="display:none">
     <h2 class="text-2xl font-extrabold">Entrez votre mot de passe</h2>
 
-    <form action="{{ route('login.store') }}" method="POST" class="flex flex-col gap-5">
-      {{ csrfField() }}
+    <div class="flex flex-col gap-5">
       
       <div class="bg-[#16181c] rounded p-3 border border-[#333639] opacity-70">
         <p class="text-[12px] text-[#71767b]">Identifiant</p>
         <p class="text-[16px] text-white" x-text="identifier"></p>
-        <input type="hidden" name="email" :value="identifier">
       </div>
 
       <div class="relative w-full">
@@ -84,7 +84,7 @@
       <button type="submit" class="bg-white hover:bg-gray-200 text-black font-bold h-[44px] rounded-full w-full transition-colors text-[16px]">
         Se connecter
       </button>
-    </form>
+    </div>
 
     <button @click="loginStep = 1" class="text-white hover:underline text-[14px]">← Retour</button>
 
@@ -93,4 +93,4 @@
     </div>
   </div>
 
-</div>
+</form>
