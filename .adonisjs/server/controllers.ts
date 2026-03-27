@@ -4,6 +4,7 @@
  */
 
 export const controllers = {
+  Blocks: () => import('#controllers/blocks_controller'),
   Comments: () => import('#controllers/comments_controller'),
   Follows: () => import('#controllers/follows_controller'),
   ForgotPassword: () => import('#controllers/forgot_password_controller'),
@@ -13,10 +14,9 @@ export const controllers = {
   NewAccount: () => import('#controllers/new_account_controller'),
   Profile: () => import('#controllers/profile_controller'),
   Retweets: () => import('#controllers/retweets_controller'),
+  Search: () => import('#controllers/search_controller'),
   Session: () => import('#controllers/session_controller'),
   Tweets: () => import('#controllers/tweets_controller'),
-  Blocks: () => import('#controllers/blocks_controller'),
-  Search: () => import('#controllers/search_controller'),
   TwoFactor: () => import('#controllers/two_factor_controller'),
   VerifyEmail: () => import('#controllers/verify_email_controller'),
 }

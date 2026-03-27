@@ -41,18 +41,19 @@ export default class SessionController {
           await mail.send((message) => {
             message
               .to(user.email)
+              .from(env.get('SMTP_USERNAME') as string, 'X Clone Support')
               .subject('Votre lien de connexion sécurisé')
               .htmlView('emails/verify_email', { 
                 url: `${env.get('APP_URL')}/verify-email?token=${token}`
               })
           })
+          session.flash('success', 'Un lien de connexion a été envoyé à votre e-mail.')
+          return response.redirect().back()
         } catch (error) {
-          console.error('Erreur lors de l\'envoi du lien magique:', error.message)
-          console.log(`[DEV] Lien magique pour ${user.email} (email non envoyé) : ${env.get('APP_URL')}/verify-email?token=${token}`)
+          console.error("Erreur SMTP :", error)
+          session.flash('error', "L'envoi a échoué. Vérifiez la configuration SMTP.")
+          return response.redirect().back()
         }
-
-        session.flash('success', 'Un lien de connexion a été envoyé à votre e-mail.')
-        return response.redirect().back()
       } else {
         // --- LOGIQUE PSEUDO : Connexion directe avec mot de passe (sans OTP) ---
         const user = await User.verifyCredentials(identifier, password)
