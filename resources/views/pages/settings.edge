@@ -65,6 +65,45 @@
                 </div>
              </div>
 
+             <!-- Confidentialité section -->
+             <div x-data="{ open: false }" class="border-b border-[#2f3336] last:border-0">
+                <button @click="open = !open" class="w-full flex items-center justify-between p-4 hover:bg-[#181818] transition-colors text-left">
+                  <div>
+                    <span class="block font-bold">Confidentialité du compte</span>
+                    <span class="block text-[13px] text-x-gray">Gérez la visibilité de vos posts et de votre compte.</span>
+                  </div>
+                  <svg :class="open ? 'rotate-180' : ''" class="w-5 h-5 fill-x-gray transition-transform" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                </button>
+
+                <div x-show="open" x-collapse class="p-4 bg-[#080808]">
+                  <form action="{{ route('profile.updatePrivacy') }}" method="POST" class="flex flex-col gap-5">
+                    {{ csrfField() }}
+                    
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" name="isPrivate" class="w-5 h-5 mt-0.5 accent-x-blue bg-black border-[#333639]" {{ auth.user.isPrivate ? 'checked' : '' }}>
+                      <div>
+                        <span class="block font-bold">Protéger mes posts (Compte privé)</span>
+                        <span class="block text-[13px] text-x-gray">Si sélectionné, seuls les utilisateurs qui vous suivent pourront voir vos informations de profil et vos posts.</span>
+                      </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 cursor-pointer">
+                      <input type="checkbox" name="isDeactivated" class="w-5 h-5 mt-0.5 accent-x-red bg-black border-[#333639]" {{ auth.user.isDeactivated ? 'checked' : '' }}>
+                      <div>
+                        <span class="block font-bold text-x-red">Désactiver le compte</span>
+                        <span class="block text-[13px] text-x-gray">Votre compte n'apparaîtra plus publiquement.</span>
+                      </div>
+                    </label>
+
+                    <div class="flex justify-end mt-2">
+                       <button type="submit" class="bg-white text-black font-bold px-6 py-2 rounded-full hover:bg-gray-200 transition-colors">
+                         Enregistrer
+                       </button>
+                    </div>
+                  </form>
+                </div>
+             </div>
+
              <!-- Déconnexion section -->
              <div class="border-b border-[#2f3336] last:border-0">
                 <form action="{{ route('logout') }}" method="POST">
