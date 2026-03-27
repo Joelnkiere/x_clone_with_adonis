@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import GrokService from '#services/grok_service'
 import User from '#models/user'
 import Tweet from '#models/tweet'
+import { getTrendingHashtags } from '#helpers/trending_helpers'
 
 export default class GrokController {
 
@@ -26,7 +27,9 @@ export default class GrokController {
         .orderByRaw('RANDOM()')
     }
 
-    return view.render('pages/grok', { suggestions })
+    const trendingHashtags = await getTrendingHashtags()
+
+    return view.render('pages/grok', { suggestions, trendingHashtags })
   }
 
   async analyze({ auth, response }: HttpContext) {
