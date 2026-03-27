@@ -1,0 +1,42 @@
+services:
+  # Base de données PostgreSQL
+  - type: web
+    name: x-adonis-web
+    env: node
+    plan: free
+    region: frankfurt # ou une autre région (optionnel)
+    buildCommand: npm install && node ace build
+    startCommand: cd build && npm ci --omit=dev && node bin/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: LOG_LEVEL
+        value: info
+      # Clé de l'application sécurisée (générée aléatoirement, changez-la ou mettez generate)
+      - key: APP_KEY
+        generateValue: true
+      # Lien vers la base de données créée sur Render
+      - key: DATABASE_URL
+        fromDatabase:
+          name: x-adonis-db
+          property: connectionString
+      # Variables d'e-mail (vous les remplirez dans le tableau de bord Render)
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+
+  # Configuration de la base de données hébergée
+databases:
+  - name: x-adonis-db
+    databaseName: x_clone
+    user: render_user
+    plan: free
