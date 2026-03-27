@@ -19,7 +19,7 @@ const dbConfig = defineConfig({
      */
     pg: {
       client: 'pg',
-      connection: {
+      connection: env.get('DATABASE_URL') ? env.get('DATABASE_URL') : {
         host: env.get('DB_HOST'),
         port: env.get('DB_PORT'),
         user: env.get('DB_USER'),
