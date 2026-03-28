@@ -4,9 +4,13 @@ export default class extends BaseSchema {
   protected tableName = 'users'
 
   async up() {
+    // Vérifier si les colonnes existent déjà avant de les ajouter
+    const hasPrivate = await this.schema.hasColumn(this.tableName, 'is_private')
+    const hasDeactivated = await this.schema.hasColumn(this.tableName, 'is_deactivated')
+
     this.schema.alterTable(this.tableName, (table) => {
-      table.boolean('is_private').defaultTo(false)
-      table.boolean('is_deactivated').defaultTo(false)
+      if (!hasPrivate) table.boolean('is_private').defaultTo(false)
+      if (!hasDeactivated) table.boolean('is_deactivated').defaultTo(false)
     })
   }
 

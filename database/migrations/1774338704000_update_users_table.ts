@@ -4,14 +4,16 @@ export default class extends BaseSchema {
   protected tableName = 'users'
 
   async up() {
+    const hasVerified = await this.schema.hasColumn(this.tableName, 'is_verified')
+    const hasVerifToken = await this.schema.hasColumn(this.tableName, 'verification_token')
+    const has2faCode = await this.schema.hasColumn(this.tableName, 'two_factor_code')
+    const has2faExpires = await this.schema.hasColumn(this.tableName, 'two_factor_expires_at')
+
     this.schema.alterTable(this.tableName, (table) => {
-      // Email Verification
-      table.boolean('is_verified').defaultTo(false).after('email')
-      table.string('verification_token').nullable().after('is_verified')
-      
-      // Two-Factor Authentication
-      table.string('two_factor_code').nullable().after('verification_token')
-      table.dateTime('two_factor_expires_at').nullable().after('two_factor_code')
+      if (!hasVerified) table.boolean('is_verified').defaultTo(false)
+      if (!hasVerifToken) table.string('verification_token').nullable()
+      if (!has2faCode) table.string('two_factor_code').nullable()
+      if (!has2faExpires) table.dateTime('two_factor_expires_at').nullable()
     })
   }
 
