@@ -35,8 +35,12 @@ export async function sendEmail(options: {
   if (resendApiKey) {
     const resend = new Resend(resendApiKey)
 
+    // Resend interdit d'utiliser "gmail.com" comme expéditeur sans validation (impossible).
+    // On force leur adresse de test pour que l'email parte quand même.
+    const resendFrom = from.includes('@gmail.com') ? 'onboarding@resend.dev' : from
+
     const { error } = await resend.emails.send({
-      from: `${fromName} <${from}>`,
+      from: `${fromName} <${resendFrom}>`,
       to: [to],
       subject,
       html,
