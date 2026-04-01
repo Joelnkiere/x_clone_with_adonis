@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-5 w-full" x-data="{ etape: 1 }">
+<div class="flex flex-col gap-5 w-full" x-data="{ etape: {{ flashMessages.has('errorsBag.password') || flashMessages.has('errorsBag.password_confirmation') || flashMessages.has('errors.password_confirmation') ? 2 : 1 }} }">
   <form action="{{ route('signup.store') }}" method="POST" class="flex flex-col gap-5">
     {{ csrfField() }}
 
@@ -27,6 +27,9 @@
           Nom complet
         </label>
       </div>
+      @inputError('fullName')
+        <p class="text-[#f4212e] text-[13px] mt-1 pl-1">{{ $messages.join(', ') }}</p>
+      @end
 
     {{-- Champ Nom d'utilisateur --}}
     <div class="relative w-full">
@@ -47,6 +50,9 @@
         Nom d'utilisateur (@pseudo)
       </label>
     </div>
+    @inputError('username')
+      <p class="text-[#f4212e] text-[13px] mt-1 pl-1">{{ $messages.join(', ') }}</p>
+    @end
 
       {{-- Champ Email --}}
       <div class="relative w-full">
@@ -66,6 +72,9 @@
           Adresse e-mail
         </label>
       </div>
+      @inputError('email')
+        <p class="text-[#f4212e] text-[13px] mt-1 pl-1">{{ $messages.join(', ') }}</p>
+      @end
 
       {{-- Date de naissance --}}
       <div class="flex flex-col gap-2">
@@ -93,7 +102,7 @@
             <select name="dob_day" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
               <option value=""></option>
               <template x-for="i in 31">
-                <option :value="i" x-text="i"></option>
+                <option x-bind:value="i" x-text="i"></option>
               </template>
             </select>
             <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Jour</label>
@@ -104,7 +113,7 @@
             <select name="dob_year" class="w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[15px] focus:border-x-blue outline-none appearance-none">
               <option value=""></option>
               <template x-for="i in 100">
-                <option :value="currentYear - i + 1" x-text="currentYear - i + 1"></option>
+                <option x-bind:value="currentYear - i + 1" x-text="currentYear - i + 1"></option>
               </template>
             </select>
             <label class="absolute left-3 top-1 text-[#71767b] text-[12px]">Année</label>
@@ -114,7 +123,7 @@
       </div>
 
       {{-- Bouton pour passer à l'étape 2 --}}
-      <button type="button" @click="etape = 2" class="mt-4 bg-[#eff3f4] hover:bg-[#d7dbdc] text-black font-bold h-[44px] rounded-full w-full transition-colors">
+      <button type="button" x-on:click="etape = 2" class="mt-4 bg-[#eff3f4] hover:bg-[#d7dbdc] text-black font-bold h-[44px] rounded-full w-full transition-colors">
         Suivant
       </button>
     </div>
@@ -143,6 +152,9 @@
           Mot de passe (8 caractères min.)
         </label>
       </div>
+      @inputError('password')
+        <p class="text-[#f4212e] text-[13px] mt-1 pl-1">{{ $messages.join(', ') }}</p>
+      @end
 
       {{-- Champ confirmation mot de passe --}}
       <div class="relative w-full">
@@ -161,6 +173,9 @@
           Confirmer le mot de passe
         </label>
       </div>
+      @inputError('password_confirmation')
+        <p class="text-[#f4212e] text-[13px] mt-1 pl-1">Les mots de passe ne correspondent pas.</p>
+      @end
 
       {{-- Bouton de soumission final --}}
       <button type="submit" class="mt-4 bg-x-blue hover:bg-x-blue-hover text-white font-bold h-[44px] rounded-full w-full transition-colors">
@@ -168,7 +183,7 @@
       </button>
 
       {{-- Revenir à l'étape 1 --}}
-      <button type="button" @click="etape = 1" class="text-[#71767b] hover:underline text-[14px]">
+      <button type="button" x-on:click="etape = 1" class="text-[#71767b] hover:underline text-[14px]">
         ← Retour
       </button>
     </div>

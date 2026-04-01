@@ -15,6 +15,7 @@ export type ScannedRoutes = {
     'verify_email': { paramsTuple?: []; params?: {} }
     'two_factor.index': { paramsTuple?: []; params?: {} }
     'two_factor.verify': { paramsTuple?: []; params?: {} }
+    'verify_info': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'logout': { paramsTuple?: []; params?: {} }
@@ -58,6 +59,7 @@ export type ScannedRoutes = {
     'forgot_password.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'verify_email': { paramsTuple?: []; params?: {} }
     'two_factor.index': { paramsTuple?: []; params?: {} }
+    'verify_info': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'tweets.index': { paramsTuple?: []; params?: {} }
@@ -80,6 +82,7 @@ export type ScannedRoutes = {
     'forgot_password.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'verify_email': { paramsTuple?: []; params?: {} }
     'two_factor.index': { paramsTuple?: []; params?: {} }
+    'verify_info': { paramsTuple?: []; params?: {} }
     'home': { paramsTuple?: []; params?: {} }
     'explore': { paramsTuple?: []; params?: {} }
     'tweets.index': { paramsTuple?: []; params?: {} }

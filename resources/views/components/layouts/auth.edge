@@ -10,27 +10,53 @@
       return {
         showLogin: window.location.pathname === '{{ route('login') }}',
         showSignup: window.location.pathname === '{{ route('signup') }}',
-        
+
         init() {
           window.addEventListener('popstate', () => {
             this.showLogin = window.location.pathname === '{{ route('login') }}'
             this.showSignup = window.location.pathname === '{{ route('signup') }}'
           })
+        },
+
+        openLogin() {
+          this.showSignup = false
+          this.showLogin = true
+          window.history.pushState({}, '', '/login')
+        },
+
+        closeLogin() {
+          this.showLogin = false
+          window.history.pushState({}, '', '/')
+        },
+
+        openSignup() {
+          this.showLogin = false
+          this.showSignup = true
+          window.history.pushState({}, '', '/signup')
+        },
+
+        closeSignup() {
+          this.showSignup = false
+          window.history.pushState({}, '', '/')
         }
       }
     }
   </script>
 </head>
-<body class="bg-black text-white min-h-screen flex font-sans overflow-x-hidden" x-data="authPage()">
-  <div class="flex-1 flex flex-col lg:flex-row h-screen pb-16">
-    
-    <!-- Left Logo section -->
+<body class="bg-black text-white min-h-screen flex flex-col font-sans overflow-x-hidden" x-data="authPage()">
+
+  {{-- ========================================= --}}
+  {{-- Zone principale : Logo + Contenu          --}}
+  {{-- ========================================= --}}
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto pb-[140px] sm:pb-[60px]">
+
+    {{-- Logo (visible seulement sur grand écran) --}}
     <div class="hidden lg:flex flex-1 items-center justify-center p-8 bg-black">
       <svg viewBox="0 0 24 24" aria-hidden="true" class="w-[250px] h-[250px] fill-white"><g><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></g></svg>
     </div>
 
-    <!-- Right Content Section -->
-    <div class="flex-1 flex flex-col items-center lg:items-start lg:justify-center px-8 py-10 lg:px-12 overflow-y-auto min-h-0">
+    {{-- Contenu de droite (slot) --}}
+    <div class="flex-1 flex flex-col items-center lg:items-start lg:justify-center px-8 py-10 lg:px-12">
       <div class="w-full max-w-[500px]">
         @if($slots.main)
           {{{ await $slots.main() }}}
@@ -39,21 +65,25 @@
     </div>
   </div>
 
-  <!-- Modale Login -->
+  {{-- ========================================= --}}
+  {{-- Modale Login                               --}}
+  {{-- ========================================= --}}
   <div
     x-show="showLogin"
+    x-on:keydown.escape.window="closeLogin()"
     class="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] px-4"
     x-transition:enter="transition duration-200"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
     style="display:none"
-    @close-login.window="showLogin = false"
-    @open-login.window="showLogin = true"
-    @open-signup.window="showSignup = true"
   >
-    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden">
+    {{-- Backdrop click = fermer --}}
+    <div class="absolute inset-0" x-on:click="closeLogin()"></div>
+
+    {{-- Contenu de la modale --}}
+    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden z-10">
       <div class="flex items-center h-[53px] px-4 flex-shrink-0">
-        <button @click="showLogin = false; if(window.location.pathname === '{{ route('login') }}') window.history.pushState({}, '', '/')" class="p-2 hover:bg-[#181818] rounded-full">
+        <button type="button" x-on:click="closeLogin()" class="p-2 hover:bg-[#181818] rounded-full transition-colors">
           <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
         </button>
         <div class="flex-1 flex justify-center -ml-9">
@@ -66,21 +96,25 @@
     </div>
   </div>
 
-  <!-- Modale Signup -->
+  {{-- ========================================= --}}
+  {{-- Modale Signup                              --}}
+  {{-- ========================================= --}}
   <div
     x-show="showSignup"
+    x-on:keydown.escape.window="closeSignup()"
     class="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] px-4"
     x-transition:enter="transition duration-200"
     x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100"
     style="display:none"
-    @close-signup.window="showSignup = false"
-    @open-signup.window="showSignup = true"
-    @open-login.window="showLogin = true"
   >
-    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden">
+    {{-- Backdrop click = fermer --}}
+    <div class="absolute inset-0" x-on:click="closeSignup()"></div>
+
+    {{-- Contenu de la modale --}}
+    <div class="bg-black w-full max-w-[540px] max-h-[90vh] rounded-2xl flex flex-col relative overflow-hidden z-10">
       <div class="flex items-center h-[53px] px-4 flex-shrink-0">
-        <button @click="showSignup = false; if(window.location.pathname === '{{ route('signup') }}') window.history.pushState({}, '', '/')" class="p-2 hover:bg-[#181818] rounded-full">
+        <button type="button" x-on:click="closeSignup()" class="p-2 hover:bg-[#181818] rounded-full transition-colors">
           <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white"><path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z"></path></svg>
         </button>
         <div class="flex-1 flex justify-center -ml-9">
@@ -95,27 +129,27 @@
 
   @!include('partials/notifications')
 
-  <footer class="fixed bottom-0 w-full py-4 px-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[13px] text-[#71767b] bg-black">
-    <a href="#" class="hover:underline">À propos</a>
-    <a href="#" class="hover:underline">Téléchargez l'application X</a>
-    <a href="#" class="hover:underline">Centre d'assistance</a>
+  {{-- Footer : compact sur mobile, complet sur desktop --}}
+  <footer class="fixed bottom-0 w-full py-3 px-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] text-[#71767b] bg-black z-50">
+    <a href="#" class="hover:underline hidden sm:inline">À propos</a>
+    <a href="#" class="hover:underline hidden sm:inline">Téléchargez l'application X</a>
+    <a href="#" class="hover:underline hidden sm:inline">Centre d'assistance</a>
     <a href="#" class="hover:underline">Conditions d'utilisation</a>
     <a href="#" class="hover:underline">Politique de confidentialité</a>
-    <a href="#" class="hover:underline">Politique relative aux cookies</a>
-    <a href="#" class="hover:underline">Accessibilité</a>
-    <a href="#" class="hover:underline">Informations sur les publicités</a>
-    <a href="#" class="hover:underline">Blog</a>
-    <a href="#" class="hover:underline">Carrières</a>
-    <a href="#" class="hover:underline">Ressources de la marque</a>
-    <a href="#" class="hover:underline">Publicité</a>
-    <a href="#" class="hover:underline">Marketing</a>
-    <a href="#" class="hover:underline">X pour les entreprises</a>
-    <a href="#" class="hover:underline">Développeurs</a>
-    <a href="#" class="hover:underline">Répertoire</a>
-    <a href="#" class="hover:underline">Paramètres</a>
+    <a href="#" class="hover:underline hidden sm:inline">Politique relative aux cookies</a>
+    <a href="#" class="hover:underline hidden sm:inline">Accessibilité</a>
+    <a href="#" class="hover:underline hidden sm:inline">Informations sur les publicités</a>
+    <a href="#" class="hover:underline hidden sm:inline">Blog</a>
+    <a href="#" class="hover:underline hidden sm:inline">Carrières</a>
+    <a href="#" class="hover:underline hidden sm:inline">Ressources de la marque</a>
+    <a href="#" class="hover:underline hidden sm:inline">Publicité</a>
+    <a href="#" class="hover:underline hidden sm:inline">Marketing</a>
+    <a href="#" class="hover:underline hidden sm:inline">X pour les entreprises</a>
+    <a href="#" class="hover:underline hidden sm:inline">Développeurs</a>
+    <a href="#" class="hover:underline hidden sm:inline">Répertoire</a>
+    <a href="#" class="hover:underline hidden sm:inline">Paramètres</a>
     <span>© 2026 X Corp.</span>
   </footer>
-
 
 </body>
 </html>

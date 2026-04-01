@@ -56,6 +56,6 @@ export default class NewAccountController {
 
     // Redirige vers la page d'information
     session.flash('success', 'Votre compte a été créé ! Consultez vos e-mails pour vous connecter.')
-    return response.redirect().toRoute('verify_info')
+    return response.redirect().toPath('/verify-info')
   }
 }

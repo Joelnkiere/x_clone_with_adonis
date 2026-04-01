@@ -61,7 +61,7 @@ export default class SessionController {
         return response.redirect().back()
       }
 
-      return response.redirect().toRoute('verify_info')
+      return response.redirect().toPath('/verify-info')
 
     } catch (error) {
       console.error(`[Login Error] Échec pour ${identifier} :`, error.message)
