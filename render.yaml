@@ -5,8 +5,8 @@ services:
     env: node
     plan: free
     region: frankfurt # ou une autre région (optionnel)
-    buildCommand: npm install --include=dev && node ace build
-    startCommand: cd build && npm ci --omit=dev && node ace migration:run --force && node bin/server.js
+    buildCommand: npm install --include=dev && node ace build && cd build && npm ci --omit=dev
+    startCommand: cd build && node ace migration:run --force && node bin/server.js
     envVars:
       - key: NODE_ENV
         value: production
