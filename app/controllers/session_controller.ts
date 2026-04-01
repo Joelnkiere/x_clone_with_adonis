@@ -1,7 +1,7 @@
 import User from '#models/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { getJours, getAnnees } from '#helpers/auth_helpers'
-import mail from '@adonisjs/mail/services/main'
+import { sendEmail } from '#helpers/mailer'
 import { randomBytes } from 'node:crypto'
 import env from '#start/env'
 
@@ -47,17 +47,16 @@ export default class SessionController {
       const verifyUrl = `${env.get('APP_URL')}/verify-email?token=${token}`
 
       try {
-        await mail.send((message) => {
-          message
-            .to(user.email)
-            .from(env.get('SMTP_USERNAME') as string, 'X Clone Support')
-            .subject('Votre lien de connexion sécurisé')
-            .htmlView('emails/verify_email', { url: verifyUrl })
+        await sendEmail({
+          to: user.email,
+          subject: 'Votre lien de connexion sécurisé',
+          viewName: 'emails/verify_email',
+          viewData: { url: verifyUrl },
         })
         session.flash('success', 'Un lien de connexion a été envoyé à votre e-mail. Cliquez dessus pour vous connecter.')
       } catch (error) {
-        console.error("Erreur SMTP :", error)
-        session.flash('error', "L'envoi de l'e-mail a échoué. Vérifiez la configuration SMTP.")
+        console.error("Erreur email :", error)
+        session.flash('error', "L'envoi de l'e-mail a échoué. Veuillez réessayer.")
         return response.redirect().back()
       }
 

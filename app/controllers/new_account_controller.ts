@@ -3,7 +3,7 @@ import { signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { getJours, getAnnees } from '#helpers/auth_helpers'
 import { randomBytes } from 'node:crypto'
-import mail from '@adonisjs/mail/services/main'
+import { sendEmail } from '#helpers/mailer'
 import env from '#start/env'
 
 // Gère la création de nouveaux comptes utilisateurs
@@ -43,15 +43,14 @@ export default class NewAccountController {
     const verifyUrl = `${env.get('APP_URL')}/verify-email?token=${verificationToken}`
 
     try {
-      await mail.send((message) => {
-        message
-          .to(email)
-          .from(env.get('SMTP_USERNAME') as string, 'X Clone Support')
-          .subject('Vérifiez votre compte X Clone')
-          .htmlView('emails/verify_email', { url: verifyUrl })
+      await sendEmail({
+        to: email,
+        subject: 'Vérifiez votre compte X Clone',
+        viewName: 'emails/verify_email',
+        viewData: { url: verifyUrl },
       })
     } catch (error) {
-      console.error('Erreur SMTP lors de l\'inscription :', error)
+      console.error('Erreur email lors de l\'inscription :', error)
     }
 
     // Redirige vers la page d'information

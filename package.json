@@ -78,6 +78,7 @@
     "luxon": "^3.7.2",
     "pg": "^8.20.0",
     "reflect-metadata": "^0.2.2",
+    "resend": "^6.10.0",
     "ts-node": "npm:ts-node-maintained@^10.9.6",
     "ts-node-maintained": "^10.9.6",
     "tsx": "^4.21.0"

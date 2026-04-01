@@ -38,4 +38,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   SMTP_PORT: Env.schema.number.optional(),
   SMTP_USERNAME: Env.schema.string.optional(),
   SMTP_PASSWORD: Env.schema.string.optional(),
+
+  // Resend (API HTTP, utilisé en production sur Render)
+  RESEND_API_KEY: Env.schema.string.optional(),
 })

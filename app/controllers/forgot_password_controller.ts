@@ -3,7 +3,7 @@ import User from '#models/user'
 import crypto from 'node:crypto'
 import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
-import mail from '@adonisjs/mail/services/main'
+import { sendEmail } from '#helpers/mailer'
 import env from '#start/env'
 
 export default class ForgotPasswordController {
@@ -34,17 +34,16 @@ export default class ForgotPasswordController {
       const resetUrl = `${env.get('APP_URL')}/reset-password/${token}`
 
       try {
-        await mail.send((message) => {
-          message
-            .to(email)
-            .from(env.get('SMTP_USERNAME') as string, 'X Clone Support')
-            .subject('Réinitialisation de votre mot de passe')
-            .htmlView('emails/forgot_password', { url: resetUrl, user })
+        await sendEmail({
+          to: email,
+          subject: 'Réinitialisation de votre mot de passe',
+          viewName: 'emails/forgot_password',
+          viewData: { url: resetUrl, user },
         })
         session.flash('success', 'Si un compte correspond à cet email, un lien a été envoyé.')
       } catch (error) {
-        console.error("Erreur SMTP :", error)
-        session.flash('error', "Le lien n'a pas pu être envoyé (Vérifiez les identifiants SMTP Gmail).")
+        console.error("Erreur email :", error)
+        session.flash('error', "Le lien n'a pas pu être envoyé. Veuillez réessayer.")
       }
     }
 
