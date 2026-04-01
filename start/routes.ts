@@ -56,6 +56,9 @@ router
     // Double facteur (2FA)
     router.get('/two-factor', [TwoFactorController, 'index']).as('two_factor.index')
     router.post('/two-factor', [TwoFactorController, 'verify']).as('two_factor.verify')
+
+    // Page d'information "Vérifiez vos e-mails"
+    router.get('/verify-info', ({ view }) => view.render('pages/auth/verify_info')).as('verify_info')
   })
   .use(middleware.guest())
 

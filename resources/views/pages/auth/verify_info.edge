@@ -1,0 +1,43 @@
+@component('components/layouts/auth', { title: 'Vérifiez vos e-mails / X' })
+  @slot('main')
+    <div class="flex flex-col items-center gap-6 w-full text-center">
+      {{-- Icône email --}}
+      <div class="w-16 h-16 rounded-full bg-x-blue/10 flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-x-blue">
+          <path d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13zm2.5-.5c-.276 0-.5.224-.5.5v.511l8 5.25 8-5.25V5.5c0-.276-.224-.5-.5-.5h-15zm15.5 2.739l-7.556 4.958a.75.75 0 01-.888 0L3.998 7.739V18.5c0 .276.224.5.5.5h15c.276 0 .5-.224.5-.5V7.739z"></path>
+        </svg>
+      </div>
+
+      <h2 class="text-2xl font-extrabold">Consultez vos e-mails</h2>
+
+      @if(flashMessages.has('success'))
+        <div class="bg-green-500/10 text-green-400 p-4 rounded-lg text-[15px] w-full max-w-[380px]">
+          {{ flashMessages.get('success') }}
+        </div>
+      @end
+
+      @if(flashMessages.has('error'))
+        <div class="bg-red-500/10 text-red-500 p-4 rounded-lg text-[15px] w-full max-w-[380px]">
+          {{ flashMessages.get('error') }}
+        </div>
+      @end
+
+      <p class="text-[#71767b] text-[15px] leading-relaxed max-w-[380px]">
+        Nous vous avons envoyé un lien de connexion sécurisé par e-mail.
+        Cliquez dessus pour accéder à votre compte.
+      </p>
+
+      <div class="bg-[#16181c] rounded-xl p-4 w-full max-w-[380px] text-left">
+        <p class="text-[14px] text-[#71767b]">
+          <span class="text-white font-semibold">💡 Conseil :</span> Si vous ne trouvez pas l'e-mail, vérifiez votre dossier <span class="text-white">Spam</span> ou <span class="text-white">Courrier indésirable</span>.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 w-full max-w-[380px] mt-2">
+        <a href="{{ route('login') }}" class="border border-[#536471] hover:bg-x-blue/10 text-x-blue font-bold h-[44px] rounded-full w-full transition-colors text-[14px] flex items-center justify-center">
+          Retour à la connexion
+        </a>
+      </div>
+    </div>
+  @end
+@end

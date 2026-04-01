@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title || 'X Clone' }}</title>
   @vite(['resources/css/app.css', 'resources/js/app.js'])
+  <script>
+    function authPage() {
+      return {
+        showLogin: window.location.pathname === '{{ route('login') }}',
+        showSignup: window.location.pathname === '{{ route('signup') }}',
+        
+        init() {
+          window.addEventListener('popstate', () => {
+            this.showLogin = window.location.pathname === '{{ route('login') }}'
+            this.showSignup = window.location.pathname === '{{ route('signup') }}'
+          })
+        }
+      }
+    }
+  </script>
 </head>
 <body class="bg-black text-white min-h-screen flex font-sans overflow-x-hidden" x-data="authPage()">
   <div class="flex-1 flex flex-col lg:flex-row h-screen pb-16">
@@ -15,7 +30,7 @@
     </div>
 
     <!-- Right Content Section -->
-    <div class="flex-1 flex flex-col items-center lg:items-start justify-center px-8 py-4 lg:px-12 overflow-y-auto">
+    <div class="flex-1 flex flex-col items-center lg:items-start lg:justify-center px-8 py-10 lg:px-12 overflow-y-auto min-h-0">
       <div class="w-full max-w-[500px]">
         @if($slots.main)
           {{{ await $slots.main() }}}
@@ -101,21 +116,6 @@
     <span>© 2026 X Corp.</span>
   </footer>
 
-  <script>
-    function authPage() {
-      return {
-        showLogin: window.location.pathname === '{{ route('login') }}',
-        showSignup: window.location.pathname === '{{ route('signup') }}',
-        
-        init() {
-          // Listen for popstate to handle back button if needed
-          window.addEventListener('popstate', () => {
-            this.showLogin = window.location.pathname === '{{ route('login') }}'
-            this.showSignup = window.location.pathname === '{{ route('signup') }}'
-          })
-        }
-      }
-    }
-  </script>
+
 </body>
 </html>

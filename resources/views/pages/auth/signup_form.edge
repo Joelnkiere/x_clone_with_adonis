@@ -144,6 +144,24 @@
         </label>
       </div>
 
+      {{-- Champ confirmation mot de passe --}}
+      <div class="relative w-full">
+        <input
+          type="password"
+          name="password_confirmation"
+          id="password_confirmation"
+          class="peer w-full bg-black border border-[#333639] rounded text-white px-3 pt-5 pb-2 text-[17px] focus:border-x-blue outline-none transition-colors"
+          placeholder=" "
+          required
+        >
+        <label
+          for="password_confirmation"
+          class="absolute left-3 top-3 text-[#71767b] text-[17px] transition-all duration-200 pointer-events-none peer-focus:text-x-blue peer-focus:text-[12px] peer-focus:top-1 peer-[:not(:placeholder-shown)]:text-[12px] peer-[:not(:placeholder-shown)]:top-1"
+        >
+          Confirmer le mot de passe
+        </label>
+      </div>
+
       {{-- Bouton de soumission final --}}
       <button type="submit" class="mt-4 bg-x-blue hover:bg-x-blue-hover text-white font-bold h-[44px] rounded-full w-full transition-colors">
         Créer mon compte
