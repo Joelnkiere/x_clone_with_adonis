@@ -192,6 +192,7 @@ X-adonis/
 ```
 
 ---
+## slide: https://docs.google.com/presentation/d/1A_BHyk4QqjRAN3Dnp_2ggg46e4D8SCId/edit?usp=sharing&ouid=112436244362860536024&rtpof=true&sd=true
 
 ## 👤 Auteur
 
