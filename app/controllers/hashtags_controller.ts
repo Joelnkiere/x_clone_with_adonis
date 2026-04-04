@@ -7,12 +7,13 @@ export default class HashtagsController {
   // Afficher les tweets pour un hashtag spécifique
 
   async show({ params, view, auth }: HttpContext) {
+    // On utilise first() au lieu de firstOrFail() pour éviter la page 404
     const hashtag = await Hashtag.query()
       .where('name', params.name.toLowerCase())
       .preload('tweets', (query) => {
         query.preload('user').preload('likes').preload('retweets').orderBy('createdAt', 'desc')
       })
-      .firstOrFail()
+      .first()
 
     let suggestions: User[] = []
     if (auth.user) {
@@ -27,8 +28,8 @@ export default class HashtagsController {
     const trendingHashtags = await getTrendingHashtags()
 
     return view.render('pages/hashtags/show', {
-      hashtag,
-      timeline: hashtag.tweets.map(t => ({ type: 'tweet', tweet: t, createdAt: t.createdAt })),
+      hashtag: hashtag || { name: params.name }, // On passe un objet factice avec le nom si non trouvé
+      timeline: hashtag ? hashtag.tweets.map(t => ({ type: 'tweet', tweet: t, createdAt: t.createdAt })) : [],
       suggestions,
       trendingHashtags
     })
