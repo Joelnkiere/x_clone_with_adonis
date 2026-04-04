@@ -1,9 +1,6 @@
 import User from '#models/user'
 import type { HttpContext } from '@adonisjs/core/http'
 import { getJours, getAnnees } from '#helpers/auth_helpers'
-import { sendEmail } from '#helpers/mailer'
-import { randomBytes } from 'node:crypto'
-import env from '#start/env'
 
 
 export default class SessionController {
@@ -16,54 +13,22 @@ export default class SessionController {
   }
 
 
-  async store({ request, response, session }: HttpContext) {
+  async store({ request, response, auth, session }: HttpContext) {
     const { email: rawIdentifier, password } = request.all()
     const identifier = rawIdentifier ? rawIdentifier.toLowerCase() : ''
 
     try {
-      // Détection du type de connexion (E-mail ou Pseudo)
-      const isEmail = identifier.includes('@')
-
-      let user: User | null = null
-
-      if (isEmail) {
-        // --- LOGIQUE E-MAIL : Connexion par lien magique (sans mot de passe) ---
-        user = await User.findBy('email', identifier)
-        if (!user) {
-          session.flash('error', 'Aucun compte trouvé avec cet e-mail.')
-          return response.redirect().back()
-        }
-      } else {
-        // --- LOGIQUE PSEUDO : Vérification du mot de passe d'abord ---
-        user = await User.verifyCredentials(identifier, password)
-        console.log(`[Login] Mot de passe vérifié pour : ${identifier}`)
-      }
-
-      // Génère un token de vérification et l'envoie par email
-      const token = randomBytes(32).toString('hex')
-      user.verificationToken = token
-      await user.save()
-
-      const verifyUrl = `${env.get('APP_URL')}/verify-email?token=${token}`
-
-      try {
-        await sendEmail({
-          to: user.email,
-          subject: 'Votre lien de connexion sécurisé',
-          viewName: 'emails/verify_email',
-          viewData: { url: verifyUrl },
-        })
-        session.flash('success', 'Un lien de connexion a été envoyé à votre e-mail. Cliquez dessus pour vous connecter.')
-      } catch (error) {
-        console.error("Erreur email :", error)
-        session.flash('error', "L'envoi de l'e-mail a échoué. Veuillez réessayer.")
-        return response.redirect().back()
-      }
-
-      return response.redirect().toPath('/verify-info')
+      // User.verifyCredentials checked à la fois l'email et le username 
+      // grâce à withAuthFinder dans le modèle User
+      const user = await User.verifyCredentials(identifier, password)
+      
+      // Connexion directe de l'utilisateur
+      await auth.use('web').login(user)
+      
+      return response.redirect().toRoute('home')
 
     } catch (error) {
-      console.error(`[Login Error] Échec pour ${identifier} :`, error.message)
+      console.error(`[Login Error] Échec de connexion pour ${identifier} :`, error.message)
       session.flash('error', 'Identifiant ou mot de passe incorrect.')
       return response.redirect().back()
     }
