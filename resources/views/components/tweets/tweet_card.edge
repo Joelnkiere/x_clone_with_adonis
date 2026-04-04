@@ -113,7 +113,7 @@
     </div>
     
     <!-- Corps du Tweet -->
-    <div class="mt-0.5 text-[15px] leading-normal whitespace-pre-wrap break-words text-white">{{ tweet.content }}</div>
+    <div class="mt-0.5 text-[15px] leading-normal whitespace-pre-wrap break-words text-white">{{{ parseHashtags(tweet.content) }}}</div>
 
     <!-- Média du Tweet -->
     @if(tweet.mediaUrl)
@@ -160,7 +160,7 @@
                       <span class="text-x-gray">·</span>
                       <span class="text-x-gray">{{ tweet.createdAt.toRelative() }}</span>
                    </div>
-                   <p class="text-[15px] text-white my-2">{{ tweet.content }}</p>
+                   <p class="text-[15px] text-white my-2">{{{ parseHashtags(tweet.content) }}}</p>
                    <p class="text-x-gray text-[15px]">En réponse à <span class="text-x-blue">{{ '@' + tweet.user.username }}</span></p>
                 </div>
              </div>
@@ -254,7 +254,7 @@
                 <a href="/{{ comment.user.username }}" class="font-bold text-white hover:underline">{{ comment.user.fullName }}</a>
                 <span class="text-x-gray text-[13px]">{{ comment.createdAt.toRelative() }}</span>
               </div>
-              <div class="text-white">{{ comment.content }}</div>
+              <div class="text-white">{{{ parseHashtags(comment.content) }}}</div>
             </div>
           </div>
         @end

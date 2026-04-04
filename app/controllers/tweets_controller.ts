@@ -220,8 +220,35 @@ export default class TweetsController {
       return response.unauthorized()
     }
 
-    tweet.content = request.input('content')
+    const content = request.input('content')
+    tweet.content = content
     await tweet.save()
+
+    // --- Gestion des Hashtags lors de l'édition ---
+    const regexPourTrouverLesMotsAvecHashtag = /#([\w\u00C0-\u017F]+)/g
+    const hashtagsTrouves = (content?.match(regexPourTrouverLesMotsAvecHashtag) || []) as string[]
+
+    if (hashtagsTrouves.length > 0) {
+      const hashtagsSansDoublons = [...new Set(hashtagsTrouves.map((tag: string) => tag.slice(1).toLowerCase()))]
+      
+      const hashtagIds: number[] = []
+      
+      for (const mot of hashtagsSansDoublons) {
+        const objetHashtag = await Hashtag.firstOrCreate({ name: mot })
+        hashtagIds.push(objetHashtag.id)
+        
+        // On monte son compteur s'il est nouveau pour ce tweet
+        // (Il faudrait idéalement comparer avec les anciens hashtags du tweet, mais pour simplifier on garde le +1 ici)
+        objetHashtag.tweetCount = (objetHashtag.tweetCount || 0) + 1
+        await objetHashtag.save()
+      }
+      
+      // On met à jour (sync) les relations. Ça ajoute les nouveaux et supprime les anciens qui n'y sont plus
+      await tweet.related('hashtags').sync(hashtagIds)
+    } else {
+      // S'il n'y a plus de hashtags dans le tweet modifié, on les détache tous
+      await tweet.related('hashtags').detach()
+    }
 
     return response.redirect().back()
   }

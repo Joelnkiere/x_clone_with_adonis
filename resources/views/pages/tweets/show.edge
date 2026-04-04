@@ -30,7 +30,7 @@
               </div>
            </div>
 
-           <div class="text-[23px] leading-normal text-white mb-4 whitespace-pre-wrap">{{ tweet.content }}</div>
+           <div class="text-[23px] leading-normal text-white mb-4 whitespace-pre-wrap">{{{ parseHashtags(tweet.content) }}}</div>
 
            @if(tweet.mediaUrl)
             <div class="rounded-2xl border border-[#2f3336] overflow-hidden bg-black mb-4">
@@ -98,7 +98,7 @@
                 <span class="text-x-gray">·</span>
                 <span class="text-x-gray">{{ comment.createdAt.toRelative() }}</span>
               </div>
-              <div class="mt-1 text-white">{{ comment.content }}</div>
+              <div class="mt-1 text-white">{{{ parseHashtags(comment.content) }}}</div>
               
               <!-- Actions Commentaire (Simplifiées) -->
               <div class="flex justify-between items-center mt-3 text-x-gray max-w-[300px]">
